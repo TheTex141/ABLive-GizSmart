@@ -5,7 +5,6 @@ contextBridge.exposeInMainWorld('desktop', {
   closeOutput: () => ipcRenderer.invoke('output-close'),
   outputStatus: () => ipcRenderer.invoke('output-status'),
   editOutput: () => ipcRenderer.invoke('output-edit'),
-  setUI: (ui) => ipcRenderer.invoke('set-ui', ui),
   closeSelf: () => ipcRenderer.invoke('close-self'),
   toggleFullscreen: () => ipcRenderer.invoke('toggle-fullscreen'),
   toggleMaximize: () => ipcRenderer.invoke('toggle-maximize'),

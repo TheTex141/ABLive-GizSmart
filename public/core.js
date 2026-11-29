@@ -1,4 +1,4 @@
-/* AB Live GizSmart — shared core (used by V1 and V2 UIs)
+/* AB Live GizSmart — shared core (used by the app and the live screen)
  * Rows, games, availability rules and self error-checking.
  */
 (function (root) {

@@ -75,7 +75,7 @@ Some extra controls:
 - **Save diagnostics file** saves a support file, with no passwords in it.
 
 ## Updates
-GizSmart checks this repo's [Releases page](https://github.com/TheTex141/ABLive-GizSmart/releases) when it starts and every 6 hours. Click the version number (top left) to check now, or to turn automatic checks and downloads off. In 98 mode it's under Help › Check for updates….
+GizSmart checks this repo's [Releases page](https://github.com/TheTex141/ABLive-GizSmart/releases) when it starts and every 6 hours. Click the version number (top left) to check now, or to turn automatic checks and downloads off.
 - **Windows installer:** downloads the new version in the background and installs it **when you close GizSmart**, or straight away with **Restart to update**. It never restarts on its own, so it can't interrupt the venue. Settings, layout, bookings and fonts are kept.
 - **Windows portable and Mac:** these show that a new version is out and open the right download with one click.
 

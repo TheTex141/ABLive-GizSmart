@@ -1,6 +1,6 @@
 /* AB Live GizSmart - "Match Gizmo's PC details": shows what this Gizmo sends for each PC,
  * guesses which field means online / in use / time left, and previews every PC live.
- * Used on the Gizmo tab of both versions. */
+ * Used on the Gizmo tab. */
 (function (root) {
   'use strict';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

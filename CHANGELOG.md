@@ -1,9 +1,10 @@
 # AB Live GizSmart — changelog
 
-Every round of changes bumps the version. The version shows in the app header (V2), Help > About (98 mode) and the file names.
+Every round of changes bumps the version. The version shows in the app header and the file names.
 
 | Version | Changes |
 |---|---|
+| 1.11.0 | **Windows 98 mode removed.** GizSmart now has one interface, the AB LIVE design. Anyone who had 98 mode open, or the old /v1 address, gets the modern version instead. Settings, layout and bookings are unchanged. |
 | 1.10.0 | **AB LIVE design**, the same design pack as AB LIVE HUD and RouteBridge. Near-black canvas with the blue studio glow, AB LIVE red accents and the AB LIVE wordmark in the header (your own logo still replaces it). **Barlow Condensed / Barlow / JetBrains Mono** are now built in on every screen: the app, the live screen, the seat maps and the wait times page. They're open-licence fonts, so they ship in the app and on GitHub. **Gibson is no longer included**: live screens set up with Gibson show Barlow Condensed instead, unless you add Gibson yourself with Add font. The AB Live dark preset uses the design-pack colours. 98 mode keeps its retro look. |
 | 1.9.1 | **Set up on GitHub like RouteBridge and AB LIVE HUD.** Every push to `main` builds Windows (installer + portable .exe) and a universal Mac .dmg; when the version in `package.json` goes up, the release is published automatically (no tags needed). Code signing switches on when the certificate secrets are added (see SIGNING.md). Optional Gibson font secret. Mac: standard app menu so Cmd+Q / Cmd+C / Cmd+V work. |
 | 1.9.0 | **In-app updates** from the GitHub Releases page. GizSmart checks when it starts and every 6 hours; Windows (installed) downloads new versions in the background and installs them when the app closes, or straight away with **Restart to update** - it never restarts on its own. Windows portable and Mac show the new version with a one-click download. Version badge / Updates panel in the V2 header; Help > Check for updates... in 98 mode. Files are now named `AB-Live-GizSmart-<version>-win-x64.exe` / `-win-portable.exe`. |

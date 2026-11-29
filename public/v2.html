@@ -282,7 +282,6 @@
   <div class="kpi"><b id="kAvail">0</b><span id="kOf">of 0 live</span></div>
   <div class="pillstat"><span class="dot" id="gzDot"></span><span id="gzTxt">Gizmo off</span></div>
   <button class="ghost upd-badge" id="updBtn" hidden title="Updates"></button>
-  <button class="ghost" id="toV1" title="Switch to the Windows 98 version">98 mode</button>
 </header>
 
 <main>
@@ -939,7 +938,6 @@
   $$('nav button').forEach((b) => (b.onclick = () => go(b.dataset.view)));
   $('#q').oninput = () => render(app);
   $('#filter').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; $$('#filter button').forEach((x) => x.classList.toggle('on', x === b)); render(app); };
-  $('#toV1').onclick = () => (D && D.setUI ? D.setUI('v1') : (location.href = 'v1.html'));
 
   const acts = {
     rowson: () => app.allRowsOn(), all: () => app.setAll(true), none: () => app.setAll(false),

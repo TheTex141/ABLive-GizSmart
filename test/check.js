@@ -24,7 +24,7 @@ ok(bad === 0, `${js.length} scripts parse`);
   const base = `http://127.0.0.1:${port}`;
   const v = await (await fetch(base + '/api/version')).json();
   ok(v.version === require(path.join(root, 'package.json')).version, `version ${v.version}`);
-  for (const p of ['/v2', '/v1', '/output.html', '/wait']) { const r = await fetch(base + p); ok(r.ok && (await r.text()).includes('<html'), `page ${p}`); }
+  for (const p of ['/v2', '/output.html', '/wait']) { const r = await fetch(base + p); ok(r.ok && (await r.text()).includes('<html'), `page ${p}`); }
   const st = await (await fetch(base + '/api/state')).json();
   ok(st && typeof st === 'object', 'state API answers');
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

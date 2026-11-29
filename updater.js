@@ -6,7 +6,7 @@
 //  - Windows portable .exe (it can't replace itself): says a new version is out and opens the right download
 //    with one click.
 //
-// Checks when the app starts and every 6 hours; the version badge in the app (or Start > About in 98 mode) checks now.
+// Checks when the app starts and every 6 hours; the version badge in the app checks now.
 const { app, shell, BrowserWindow } = require('electron');
 
 const OWNER = 'TheTex141', REPO = 'ABLive-GizSmart';

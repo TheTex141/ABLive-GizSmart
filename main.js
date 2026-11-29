@@ -58,7 +58,7 @@ function openControl() {
   if (p.maximized) control.maximize();
   wireWindow(control, 'control');
   control.on('maximize', () => savePrefs({ maximized: true })); control.on('unmaximize', () => savePrefs({ maximized: false }));
-  control.loadURL(`${base}/${p.ui === 'v1' ? 'v1' : 'v2'}`);
+  control.loadURL(`${base}/v2`);
   control.on('resize', () => { if (control.isMaximized() || control.isFullScreen()) return; const [w, h] = control.getSize(); savePrefs({ w, h }); });
   control.on('closed', () => { control = null; quitting = true; app.quit(); });
   control.webContents.setWindowOpenHandler(({ url }) => {
@@ -206,7 +206,6 @@ ipcMain.handle('output-open', (_, id) => openOutput(id));
 ipcMain.handle('output-close', () => { if (output && !output.isDestroyed()) output.close(); });
 ipcMain.handle('output-status', () => ({ open: !!(output && !output.isDestroyed()), displayId: prefs().outputDisplay ?? null }));
 ipcMain.handle('output-edit', () => openEditor());
-ipcMain.handle('set-ui', (_, ui) => { savePrefs({ ui }); control && control.loadURL(`${base}/${ui === 'v1' ? 'v1' : 'v2'}`); });
 ipcMain.handle('toggle-fullscreen', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setFullScreen(!w.isFullScreen()); });
 ipcMain.handle('toggle-maximize', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.isMaximized() ? w.unmaximize() : w.maximize(); });
 ipcMain.handle('minimize', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.minimize(); });

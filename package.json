@@ -1,7 +1,7 @@
 {
   "name": "ablive-gizsmart",
   "productName": "AB Live GizSmart",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Game availability, seat map output and bookings for Gizmo venues",
   "author": "AB LIVE",
   "main": "main.js",

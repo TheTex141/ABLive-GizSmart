@@ -22,24 +22,16 @@
   .upd-v2 button { font:inherit; font-size:13px; padding:7px 14px; border-radius:6px; border:1px solid rgba(255,255,255,.18); background:transparent; color:inherit; cursor:pointer; }
   .upd-v2 button.pri { background:#E3141F; border-color:#E3141F; color:#fff; }
   .upd-v2 button:hover { border-color:#E3141F; }
-  /* 98 */
-  .upd-v1 .upd-box { background:#c0c0c0; color:#000; border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow:1px 1px 0 #000; font:12px "MS Sans Serif", Tahoma, sans-serif; padding:0 0 14px; gap:10px; }
-  .upd-v1 .upd-box h3 { background:linear-gradient(90deg,#000080,#1084d0); color:#fff; font-size:12px; padding:4px 8px; margin:0; }
-  .upd-v1 .upd-box > :not(h3) { margin:0 14px; }
-  .upd-v1 .upd-notes { background:#fff; border:2px solid; border-color:#404040 #fff #fff #404040; }
-  .upd-v1 .upd-bar { border-radius:0; background:#fff; border:2px solid; border-color:#404040 #fff #fff #404040; height:16px; }
-  .upd-v1 .upd-bar i { background:#000080; }
   /* corner notice */
   .upd-note { position:fixed; right:18px; bottom:18px; z-index:8999; display:none; gap:10px; align-items:center; padding:10px 12px 10px 16px; font-size:13px; max-width:420px; cursor:pointer; }
   .upd-note.on { display:flex; }
   .upd-v2.upd-note { background:#141821; color:#f4f6fb; border:1px solid #2ee59d; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.5); }
-  .upd-v1.upd-note { background:#ffffe1; color:#000; border:1px solid #000; font:12px Tahoma, sans-serif; }
   .upd-note b { white-space:nowrap; } .upd-note .x { margin-left:6px; opacity:.6; cursor:pointer; padding:0 4px; }
   .upd-badge[hidden] { display:none !important; }`;
 
   function mount(opts = {}) {
     if (!document.getElementById('upd-css')) { const s = document.createElement('style'); s.id = 'upd-css'; s.textContent = CSS; document.head.appendChild(s); }
-    const theme = opts.theme === 'v1' ? 'upd-v1' : 'upd-v2';
+    const theme = 'upd-v2';
     const api = root.desktop && root.desktop.update ? root.desktop.update : null;
     const ov = document.createElement('div'); ov.className = `upd-ov ${theme}`;
     ov.innerHTML = '<div class="upd-box" role="dialog" aria-label="Updates"></div>';

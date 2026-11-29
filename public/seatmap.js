@@ -1,4 +1,4 @@
-/* AB Live GizSmart - seat map used on the Bookings tab (V1 and V2).
+/* AB Live GizSmart - seat map used on the Bookings tab and the live screen.
  * Draws the same layout as the public output (desks, couches, labels, screen) and adds
  * selection, right-click menus and live countdowns. All bookings are visible here,
  * whatever the public-screen setting is.

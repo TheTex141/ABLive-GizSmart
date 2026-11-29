@@ -820,7 +820,7 @@ const handler = async (req, res) => {
       catch (e) { return send(res, 200, { ok: false, error: e.message }); }
     }
 
-    let p = u.pathname === '/' || u.pathname === '/v2' ? '/v2.html' : u.pathname === '/v1' ? '/v1.html' : u.pathname === '/output' ? '/output.html' : u.pathname === '/wait' ? '/wait.html' : u.pathname;
+    let p = u.pathname === '/' || u.pathname === '/v2' || u.pathname === '/v1' || u.pathname === '/v1.html' ? '/v2.html' : u.pathname === '/output' ? '/output.html' : u.pathname === '/wait' ? '/wait.html' : u.pathname;
     const f = path.normalize(path.join(PUB, p));
     if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return send(res, 404, 'Not found', 'text/plain');
     return send(res, 200, fs.readFileSync(f), MIME[path.extname(f).toLowerCase()] || 'application/octet-stream');
@@ -844,7 +844,6 @@ if (require.main === module) {
   start({ port }).then(() => {
     console.log(`\n  AB Live GizSmart running`);
     console.log(`  V2 (Modern):      http://localhost:${port}/v2`);
-    console.log(`  V1 (Windows 98):  http://localhost:${port}/v1`);
     console.log(`  Output screen:    http://localhost:${port}/output\n`);
   });
 }

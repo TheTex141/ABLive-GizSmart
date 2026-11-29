@@ -1,4 +1,4 @@
-/* AB Live GizSmart - "Wait times" web page controls (Output tab of both versions):
+/* AB Live GizSmart - "Wait times" web page controls (Output tab):
  * where to open it (with QR codes for phones), what it shows, and the live screen switch. */
 (function (root) {
   'use strict';

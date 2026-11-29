@@ -1,6 +1,6 @@
 /* AB Live GizSmart - "Read the Gizmo admin page": the app keeps the Gizmo web page open in its own
  * window, reads every PC box (free / in use / unavailable, time left) and can do the selling clicks.
- * Used on the Gizmo tab of both versions. Desktop app only (needs window.desktop.gw). */
+ * Used on the Gizmo tab. Desktop app only (needs window.desktop.gw). */
 (function (root) {
   'use strict';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
