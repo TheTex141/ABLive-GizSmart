@@ -14,7 +14,7 @@
   .gw-status { font-size:13px; }
   .gw-status .bad { color:#e0384a; } .gw-status .ok { color:#1fa86e; }
   .gw-chips { display:flex; flex-wrap:wrap; gap:4px; max-height:190px; overflow:auto; }
-  .gw-chips span { min-width:38px; padding:3px 4px; text-align:center; font:700 12px/1.15 Segoe UI, sans-serif; border-radius:4px; color:#fff; }
+  .gw-chips span { min-width:38px; padding:3px 4px; text-align:center; font:700 12px/1.15 var(--display, sans-serif); border-radius:4px; color:#fff; }
   .gw-chips span small { display:block; font-weight:600; font-size:10px; opacity:.9; }
   .gw-chips .free { background:#1f9d57; } .gw-chips .busy { background:#d93a3a; } .gw-chips .off { background:#666; }
   .gw-msg { font-size:13px; min-height:1.2em; }

@@ -33,7 +33,7 @@ Output › **Design layout**.
   - It can come on and go off at set times, and it can be linked to a game so it only shows while that game is available.
   - Several events take turns as a carousel.
   - **Add picture** places your own PNG banner anywhere on the screen. Drag it into place and resize it with its corner.
-- **Also:** background colour or photo, Free Play poster or dark style, colours, columns, logo, fonts (add more with **Add font**), and timers.
+- **Also:** background colour or photo, Free Play poster or dark style, colours, columns, logo, fonts (Barlow Condensed built in, add more with **Add font**), and timers.
 - **Presets:** Free Play, AB Live dark and Gizmo look.
 
 ## Wait times page
@@ -79,10 +79,12 @@ GizSmart checks this repo's [Releases page](https://github.com/TheTex141/ABLive-
 - **Windows installer:** downloads the new version in the background and installs it **when you close GizSmart**, or straight away with **Restart to update**. It never restarts on its own, so it can't interrupt the venue. Settings, layout, bookings and fonts are kept.
 - **Windows portable and Mac:** these show that a new version is out and open the right download with one click.
 
-## Fonts
-Gibson is a licensed font, so it isn't in this public repo. Builds fall back to Bahnschrift or Segoe UI unless you do one of these:
-- **Built in by GitHub:** save a zip of the Gibson `.ttf` files, as base64, in the repository secret `GIZSMART_FONTS_ZIP_BASE64` (Settings › Secrets and variables › Actions). The build then puts the fonts back into the app. On a Mac, `base64 -i gibson.zip | pbcopy` copies the value.
-- **Added once per PC:** in the app, go to Design layout › Fonts › **Add font**. Fonts you add are kept through updates.
+## Design and fonts
+GizSmart uses the **AB LIVE design pack**, the same as AB LIVE HUD and RouteBridge:
+- a near-black broadcast canvas with a blue studio glow and AB LIVE red accents;
+- **Barlow Condensed** for headings, **Barlow** for text and **JetBrains Mono** for data.
+
+The fonts are bundled in `public/fonts`, so everything works offline. They're under the SIL Open Font Licence (`public/fonts/OFL-*.txt`), which lets them ship in the app and sit in this public repo. You can add any other font in the live screen designer: Design layout › Fonts › **Add font**. Fonts you add are kept through updates.
 
 ## Building
 ```

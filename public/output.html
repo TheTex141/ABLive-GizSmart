@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AB Live GizSmart Output</title>
+<link rel="stylesheet" href="brand.css">
 <link rel="icon" href="favicon.png">
 <style id="fontfaces"></style>
 <style>
-  :root { --accent:#ff4655; --ok:#2ee59d; --bad:#ff4655; --ink:#f4f6fb; --dim:rgba(244,246,251,.55); --card:rgba(10,12,18,.72); --line:rgba(255,255,255,.12);
+  :root { --accent:#E3141F; --ok:#2ee59d; --bad:#FF4D57; --ink:#f4f6fb; --dim:rgba(244,246,251,.55); --card:rgba(10,12,18,.72); --line:rgba(255,255,255,.12);
           --fs:1; --side-w:58%; --seat-up:#d8d8d8; --seat-down:#4b4b4b; --seat-use:#f5a623; --seat-edge:#333;
           --fp1:#4cc4e4; --fp2:#1d5fb4; --fp-head:#ffffff; --fp-text:#ffffff; --hscale:1;
-          --h-ff:"Gibson"; --h-fw:900; --h-fs:normal; --i-ff:"Gibson"; --i-fw:700; --i-fs:italic; --l-ff:"Gibson"; --l-fw:700; --l-fs:normal; }
+          --h-ff:"Barlow Condensed"; --h-fw:800; --h-fs:normal; --i-ff:"Barlow Condensed"; --i-fw:700; --i-fs:italic; --l-ff:"Barlow Condensed"; --l-fw:700; --l-fs:normal; }
   * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#07080c; color:var(--ink); font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#07080c; color:var(--ink); font-family: var(--body); }
   body { font-size: calc(1.55vmin * var(--fs)); }
-  .hf { font-family: var(--h-ff), "Bahnschrift", "Arial Black", sans-serif; font-weight:var(--h-fw); font-style:var(--h-fs); }
-  .if { font-family: var(--i-ff), "Bahnschrift", "Arial Narrow", sans-serif; font-weight:var(--i-fw); font-style:var(--i-fs); }
-  .lf { font-family: var(--l-ff), "Bahnschrift", "Segoe UI", sans-serif; font-weight:var(--l-fw); font-style:var(--l-fs); }
+  .hf { font-family: var(--h-ff), "Barlow Condensed", "Bahnschrift", sans-serif; font-weight:var(--h-fw); font-style:var(--h-fs); }
+  .if { font-family: var(--i-ff), "Barlow Condensed", "Bahnschrift", sans-serif; font-weight:var(--i-fw); font-style:var(--i-fs); }
+  .lf { font-family: var(--l-ff), "Barlow Condensed", "Bahnschrift", sans-serif; font-weight:var(--l-fw); font-style:var(--l-fs); }
 
   #bg { position:fixed; inset:0; z-index:0; background:#333; }
   #bg img { width:100%; height:100%; display:block; }
@@ -144,14 +145,14 @@
   .seat .ln.thin { stroke-width:2.5; }
   .seat .keys { fill:none; stroke:var(--seat-edge); stroke-width:5; stroke-dasharray:6 2; opacity:.45; }
   .seat.up { --c:var(--seat-up); } .seat.down { --c:var(--seat-down); } .seat.use { --c:var(--seat-use); }
-  .seat b { position:absolute; inset:0; display:grid; place-items:center; padding-top:22%; font: 700 calc(var(--cell) * .26)/1 "Segoe UI", sans-serif; color:#1a1a1a; pointer-events:none; }
+  .seat b { position:absolute; inset:0; display:grid; place-items:center; padding-top:22%; font: 700 calc(var(--cell) * .26)/1 "Barlow Condensed", "Bahnschrift", sans-serif; color:#1a1a1a; pointer-events:none; }
   .seat.down b { color:#999; }
   .seat .tm, .seat .nm { position:absolute; left:50%; transform:translateX(-50%); z-index:2; white-space:nowrap; pointer-events:none;
-                         font: 700 calc(var(--cell) * .27)/1.15 "Segoe UI", sans-serif; font-variant-numeric:tabular-nums; color:#fff; background:rgba(0,0,0,.78);
+                         font: 700 calc(var(--cell) * .27)/1.15 "Barlow Condensed", "Bahnschrift", sans-serif; font-variant-numeric:tabular-nums; color:#fff; background:rgba(0,0,0,.78);
                          padding:.08em .32em; border-radius:.25em; }
   .seat .tm { bottom:calc(var(--cell) * -.16); }
   .seat .nm { top:calc(var(--cell) * -.2); background:rgba(255,255,255,.9); color:#111; font-weight:600; max-width:calc(var(--cell) * var(--w) * .98); overflow:hidden; text-overflow:ellipsis; }
-  .seat .tm.soon { background:#ff4655; animation: pulse 1s infinite; }
+  .seat .tm.soon { background:#E3141F; animation: pulse 1s infinite; }
   @keyframes pulse { 50% { opacity:.55; } }
   .lab { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1; color:var(--seat-up); white-space:nowrap;
          font-size:calc(var(--cell) * .72 * var(--sz, 1)); }
@@ -167,7 +168,7 @@
   body.tiles .seat .ln, body.tiles .seat .keys { stroke:var(--e); }
   body.tiles .seat b { color:var(--e); text-shadow:0 1px 2px rgba(0,0,0,.6); }
   body.tiles .seat.use .tm { background:var(--seat-use); color:#fff; font-size:calc(var(--cell) * .31); }
-  body.tiles .seat .tm.soon { background:#ff4655; }
+  body.tiles .seat .tm.soon { background:#E3141F; }
   .gi.zone { z-index:0; display:block; }
   .gi.zone .zl { position:absolute; left:.5em; top:.3em; font-size:calc(var(--cell) * .42 * var(--sz, 1)); font-weight:700; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; pointer-events:none; }
   .gi.zone.down { filter:grayscale(1) opacity(.55); }
@@ -215,18 +216,18 @@
   #ghost.bad { background:rgba(255,255,255,.08); outline-color:#888; }
   #boxsel { border:1px dashed var(--accent); background:rgba(255,70,85,.08); }
   #tools { display:none; position:fixed; z-index:11; left:364px; right:12px; top:12px; gap:4px; align-items:center; padding:6px; justify-content:center;
-           background:#11141c; border:1px solid #2a3040; box-shadow:0 12px 40px rgba(0,0,0,.6); font: 13px "Segoe UI", system-ui, sans-serif; color:#e9ecf3; flex-wrap:wrap; }
+           background:#11141c; border:1px solid #2a3040; box-shadow:0 12px 40px rgba(0,0,0,.6); font: 14px var(--body); color:#e9ecf3; flex-wrap:wrap; }
   body.edit.grid #tools { display:flex; }
   #tools button { background:#1f2533; color:#fff; border:1px solid #333b4f; padding:6px 10px; font:inherit; cursor:pointer; display:flex; align-items:center; gap:6px; }
   #tools button.on { background:var(--accent); border-color:var(--accent); }
-  #tools button kbd { font:10px "Segoe UI"; opacity:.6; }
+  #tools button kbd { font:10px var(--mono); opacity:.6; }
   #tools .sep { width:1px; height:24px; background:#2a3040; margin:0 4px; }
   #tools label { display:flex; align-items:center; gap:5px; color:#aab2c3; }
   #tools input, #tools select { background:#0b0d13; color:#fff; border:1px solid #2f3647; padding:5px 6px; font:inherit; }
   #tools input[type=number] { width:62px; } #tools input[type=text] { width:70px; }
 
   #panel { display:none; position:fixed; z-index:10; top:12px; left:12px; width:340px; max-height:calc(100% - 24px); overflow:auto;
-           background:#11141c; border:1px solid #2a3040; box-shadow:0 20px 60px rgba(0,0,0,.6); font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color:#e9ecf3; }
+           background:#11141c; border:1px solid #2a3040; box-shadow:0 20px 60px rgba(0,0,0,.6); font: 14px/1.4 var(--body); color:#e9ecf3; }
   body.edit #panel { display:block; }
   #panel header { display:flex; align-items:center; gap:8px; padding:10px 12px; background:#171b26; border-bottom:1px solid #2a3040; cursor:move; position:sticky; top:0; z-index:1; }
   #panel header b { flex:1; letter-spacing:.06em; text-transform:uppercase; font-size:12px; }
@@ -245,10 +246,10 @@
   #panel button.primary { background:var(--accent); border-color:var(--accent); font-weight:600; }
   #panel .hint { color:#8a93a8; font-size:12px; margin:0; }
   #panel .issue { font-size:12px; padding:5px 8px; border-left:3px solid #5aa9ff; background:#0b0d13; color:#c3c9d6; }
-  #panel .issue.error { border-color:#ff4655; } #panel .issue.warn { border-color:#ffb547; }
+  #panel .issue.error { border-color:#E3141F; } #panel .issue.warn { border-color:#ffb547; }
   #panel .fontrow { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#c3c9d6; }
   #panel .fontrow button { padding:2px 8px; }
-  #editBtn { position:fixed; right:10px; top:10px; z-index:9; opacity:0; transition:opacity .2s; background:#11141c; color:#fff; border:1px solid #2a3040; padding:6px 10px; font:12px "Segoe UI", sans-serif; cursor:pointer; }
+  #editBtn { position:fixed; right:10px; top:10px; z-index:9; opacity:0; transition:opacity .2s; background:#11141c; color:#fff; border:1px solid #2a3040; padding:6px 10px; font:12px var(--body), sans-serif; cursor:pointer; }
   body:not(.edit):hover #editBtn { opacity:.85; }
   body.locked #editBtn, body.locked #panel, body.locked #tools, body.locked #ghost, body.locked #boxsel { display:none !important; }
   body.locked #grid { background-image:none !important; outline:none !important; }
@@ -417,7 +418,7 @@
     <label><span>Seat map labels</span><select id="fLabels" data-font="labels"></select></label>
     <div class="btns"><button id="addFont">Add font…</button></div>
     <div id="userFonts" style="display:grid;gap:4px"></div>
-    <p class="hint">Gibson is built in. Added fonts (.ttf, .otf, .woff, .woff2) are kept in the app and show up here for every screen.</p>
+    <p class="hint">Barlow Condensed and Barlow (the AB Live fonts) are built in. Added fonts (.ttf, .otf, .woff, .woff2) are kept in the app and show up here for every screen.</p>
   </section>
   <input type="file" id="assetFile" accept="image/*" hidden>
   <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" multiple hidden>
@@ -440,11 +441,11 @@
     bg: { mode: 'color', c1: '#333333', c2: '#1b1b1b', fit: 'cover', dim: 0 },
     side: { pos: 'right', width: 58, theme: 'fp', kicker: '', title: '', group: 'sections', cols: 0, gone: 'hide', brand: 'AB LIVE',
             fp1: '#4cc4e4', fp2: '#1d5fb4', head: '#ffffff', text: '#ffffff', dash: true, upper: true, logo: false, panel: 'glass', closedRows: 'show', rowPcs: true },
-    fonts: { head: 'Gibson|900|normal', items: 'Gibson|700|italic', labels: 'Gibson|700|normal', hscale: 1 },
+    fonts: { head: 'Barlow Condensed|800|normal', items: 'Barlow Condensed|700|italic', labels: 'Barlow Condensed|700|normal', hscale: 1 },
     seat: { up: '#d8d8d8', use: '#f5a623', down: '#4b4b4b', edge: '#333333', numbers: false, look: 'icons' },
     timers: { gizmo: true, app: false, names: false, soon: 5 },
     rowOpts: { pcs: true, games: true, opacity: 0.72 },
-    style: { accent: '#ff4655', fs: 1, toast: true },
+    style: { accent: '#E3141F', fs: 1, toast: true },
     promo: { on: false, where: 'right', width: 34, secs: 10, anim: 'slide', items: [] },
     rows: {}, grid: null,
   };
@@ -461,6 +462,12 @@
 
   // ================= fonts =================
   const SYSTEM_FONTS = ['Bahnschrift|700|normal', 'Segoe UI|700|normal', 'Segoe UI|900|normal', 'Arial|700|normal', 'Arial Black|900|normal', 'Impact|400|normal', 'Calibri|700|italic'];
+  // screens set up with Gibson (no longer bundled) show in Barlow Condensed, unless Gibson was added with Add font
+  function noGibson(d) {
+    if (!d || !d.fonts || !fonts.length || fontFamilies.has('Gibson')) return d;
+    for (const k of ['head', 'items', 'labels']) if (String(d.fonts[k] || '').startsWith('Gibson|')) { const [, w, st] = d.fonts[k].split('|'); d.fonts[k] = `Barlow Condensed|${Math.min(+w || 700, 900)}|${st || 'normal'}`; }
+    return d;
+  }
   async function loadFonts() {
     try { fonts = await (await fetch('/api/fonts')).json(); } catch { fonts = []; }
     fontFamilies = new Set(fonts.map((f) => f.family));
@@ -483,7 +490,7 @@
     const r = document.documentElement.style;
     for (const [k, p] of [['head', 'h'], ['items', 'i'], ['labels', 'l']]) {
       const [fa, w, s] = String(D.fonts[k] || '').split('|');
-      r.setProperty(`--${p}-ff`, `"${(fa || 'Gibson').replace(/"/g, '')}"`); r.setProperty(`--${p}-fw`, w || 700); r.setProperty(`--${p}-fs`, s || 'normal');
+      r.setProperty(`--${p}-ff`, `"${(fa || 'Barlow Condensed').replace(/"/g, '')}"`); r.setProperty(`--${p}-fw`, w || 700); r.setProperty(`--${p}-fs`, s || 'normal');
       if (fa && fonts.length && !fontFamilies.has(fa) && !SYSTEM_FONTS.some((v) => v.startsWith(fa + '|')) && !applyFonts.asked) { applyFonts.asked = true; loadFonts(); }
     }
     r.setProperty('--hscale', D.fonts.hscale);
@@ -849,7 +856,7 @@
   function render(a) {
     if (busy) return;
     if (params.get('locked') === '1' && a.display && a.display.screen === 'wait') { location.replace('wait.html?locked=1'); return; }
-    D = merge(a.display);
+    D = noGibson(merge(a.display));
     const res = a.view().result; lastRes = res;
     applyStyle();
     if (D.mode === 'cards') { $('#grid') && ($('#stage').innerHTML = ''); renderCards(res); } else renderGrid(res);
@@ -1154,10 +1161,11 @@
     });
   }
   $('#preDark').onclick = () => {
-    Object.assign(D.bg, { mode: 'gradient', c1: '#0b0f1a', c2: '#2a0d16', dim: 0 });
+    Object.assign(D.bg, { mode: 'gradient', c1: '#06080C', c2: '#10213f', dim: 0 });
     Object.assign(D.side, { theme: 'dark', panel: 'blue', fp1: '#4cc4e4', fp2: '#1d5fb4', head: '#ffffff', text: '#ffffff', kicker: D.side.kicker || 'Live now', title: D.side.title || 'Available games' });
     Object.assign(D.seat, { up: '#2ee59d', use: '#ff3b3b', down: '#5a5f6b', edge: '#0b0f1a' });
-    D.style.accent = '#ff4655'; D.rowOpts.opacity = 0.72; save();
+    D.style.accent = '#E3141F'; D.rowOpts.opacity = 0.72;
+    Object.assign(D.fonts, { head: 'Barlow Condensed|800|normal', items: 'Barlow Condensed|700|italic', labels: 'Barlow Condensed|700|normal' }); save();
   };
   $('#preGz').onclick = () => {
     Object.assign(D.seat, { up: '#2ee59d', use: '#ff3b3b', down: '#8c92a0', edge: '#0b0f1a', look: 'bookings', numbers: true });

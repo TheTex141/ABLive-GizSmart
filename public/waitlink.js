@@ -13,7 +13,7 @@
   .wl-url { display:flex; gap:10px; align-items:center; }
   .wl-url .qr { width:96px; height:96px; background:#fff; padding:4px; border-radius:4px; flex:none; }
   .wl-url .qr svg { width:100%; height:100%; display:block; }
-  .wl-url a { font: 600 14px Consolas, monospace; word-break:break-all; color:inherit; }
+  .wl-url a { font: 600 14px var(--mono, monospace); word-break:break-all; color:inherit; }
   .wl-note { font-size:12px; opacity:.75; margin:0; }
   .wl-seg button.on { outline:2px solid currentColor; }`;
   const DEF = { title: 'Wait times', subtitle: 'Estimated wait for a seat · updates live', games: true, round: 5, buffer: 0, hideClosed: false, couches: true };

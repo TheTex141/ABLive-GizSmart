@@ -6,5 +6,3 @@ state.json
 settings.json
 data/
 
-# Gibson is a licensed font: not published in the repo (see README > FONTS)
-public/fonts/Gibson-*.ttf

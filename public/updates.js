@@ -20,8 +20,8 @@
   .upd-v2 .upd-box { background:#141821; color:#f4f6fb; border:1px solid rgba(255,255,255,.12); border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.6); font-family:inherit; }
   .upd-v2 .upd-notes { background:rgba(255,255,255,.05); border-radius:6px; }
   .upd-v2 button { font:inherit; font-size:13px; padding:7px 14px; border-radius:6px; border:1px solid rgba(255,255,255,.18); background:transparent; color:inherit; cursor:pointer; }
-  .upd-v2 button.pri { background:#ff4655; border-color:#ff4655; color:#fff; }
-  .upd-v2 button:hover { border-color:#ff4655; }
+  .upd-v2 button.pri { background:#E3141F; border-color:#E3141F; color:#fff; }
+  .upd-v2 button:hover { border-color:#E3141F; }
   /* 98 */
   .upd-v1 .upd-box { background:#c0c0c0; color:#000; border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow:1px 1px 0 #000; font:12px "MS Sans Serif", Tahoma, sans-serif; padding:0 0 14px; gap:10px; }
   .upd-v1 .upd-box h3 { background:linear-gradient(90deg,#000080,#1084d0); color:#fff; font-size:12px; padding:4px 8px; margin:0; }

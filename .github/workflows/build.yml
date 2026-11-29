@@ -30,16 +30,6 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
 
-      # The Gibson font files are licensed, so they're not in the public repo. If they're saved as the
-      # GIZSMART_FONTS_ZIP_BASE64 secret (a zip of the .ttf files, base64), they go back into the app here.
-      - name: Add licensed fonts (optional)
-        shell: bash
-        env:
-          FONTS: ${{ secrets.GIZSMART_FONTS_ZIP_BASE64 }}
-        run: |
-          if [ -z "$FONTS" ]; then echo "No fonts secret saved: building without Gibson (the app falls back to Bahnschrift / Segoe UI)."; exit 0; fi
-          echo "$FONTS" | base64 -d > fonts.zip && unzip -o -j fonts.zip '*.ttf' -d public/fonts && rm fonts.zip && ls public/fonts
-
       - name: Build macOS (unsigned)
         if: runner.os == 'macOS' && env.MAC_CERT_P12 == ''
         run: npm run dist:mac

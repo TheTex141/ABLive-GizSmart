@@ -1,0 +1,37 @@
+/* AB LIVE design pack (same as AB LIVE HUD / RouteBridge): near-black broadcast canvas with a blue studio glow,
+   red LIVE accent, Barlow Condensed display type, Barlow body, JetBrains Mono for labels & data.
+   The fonts are bundled (SIL Open Font Licence, see fonts/OFL-*.txt), so everything works offline. */
+@font-face { font-family:"Barlow"; src:url(fonts/Barlow-Regular.ttf); font-weight:400; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow"; src:url(fonts/Barlow-Italic.ttf); font-weight:400; font-style:italic; font-display:block; }
+@font-face { font-family:"Barlow"; src:url(fonts/Barlow-Medium.ttf); font-weight:500; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow"; src:url(fonts/Barlow-SemiBold.ttf); font-weight:600; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow"; src:url(fonts/Barlow-Bold.ttf); font-weight:700 900; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow"; src:url(fonts/Barlow-BoldItalic.ttf); font-weight:700 900; font-style:italic; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-Medium.ttf); font-weight:400 500; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-Italic.ttf); font-weight:400 500; font-style:italic; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-SemiBold.ttf); font-weight:600; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-Bold.ttf); font-weight:700; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-BoldItalic.ttf); font-weight:600 700; font-style:italic; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-ExtraBold.ttf); font-weight:800; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-ExtraBoldItalic.ttf); font-weight:800; font-style:italic; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-Black.ttf); font-weight:900; font-style:normal; font-display:block; }
+@font-face { font-family:"Barlow Condensed"; src:url(fonts/BarlowCondensed-BlackItalic.ttf); font-weight:900; font-style:italic; font-display:block; }
+@font-face { font-family:"JetBrains Mono"; src:url(fonts/JetBrainsMono.ttf); font-weight:100 800; font-style:normal; font-display:block; }
+:root {
+  --ab-bg:#06080C; --ab-bg2:#0A0D12; --ab-panel:#0E1117; --ab-panel2:#141821; --ab-raise:#1A1F29; --ab-field:#090B10;
+  --ab-line:#1E2025; --ab-line2:#2A2E37; --ab-line3:#3A404C;
+  --ab-text:#F2F2F2; --ab-text2:#D9DADC; --ab-muted:#A9ACB2; --ab-dim:#8A8D93;
+  --ab-red:#E3141F; --ab-good:#2BB673; --ab-warn:#F2A93B; --ab-bad:#FF4D57; --ab-info:#4C8DFF; --ab-blue:#2E62B4;
+  --display:"Barlow Condensed", "Arial Narrow", "Bahnschrift", sans-serif;
+  --body:"Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, Menlo, monospace;
+  --ab-glow: radial-gradient(1100px 700px at 85% -10%, rgba(46,98,180,.28), rgba(20,44,92,.12) 40%, transparent 70%),
+             radial-gradient(900px 600px at -10% 110%, rgba(28,62,124,.22), transparent 60%);
+}
+/* AB LIVE wordmark: "AB" + red italic LIVE tag, product name under it */
+.wordmark { display:flex; align-items:center; gap:10px; }
+.wm-top { display:flex; align-items:center; gap:6px; font-family:var(--display); font-weight:800; font-size:26px; line-height:1; letter-spacing:.02em; color:#F2F2F2; }
+.wm-live { display:block; padding:3px 6px 2px; border-radius:3px; background:var(--ab-red); color:#fff; font-style:italic; font-size:19px; line-height:1; }
+.wm-tag { display:block; font-family:var(--display); font-weight:600; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--ab-muted); margin-top:3px; }
+.ver { font:500 11px var(--mono); color:var(--ab-dim); border:1px solid var(--ab-line2); border-radius:3px; padding:2px 6px; align-self:center; cursor:pointer; }
+.ver:hover { color:#fff; border-color:var(--ab-line3); }

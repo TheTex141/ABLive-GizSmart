@@ -6,34 +6,30 @@
 <meta name="theme-color" content="#0b0f1a">
 <title>Wait times</title>
 <link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="brand.css">
 <style>
-  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-Heavy.ttf); font-weight:900; }
-  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-Bold.ttf); font-weight:700; }
-  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-SemiBold.ttf); font-weight:600; }
-  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-Regular.ttf); font-weight:400; }
-  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-BoldItalic.ttf); font-weight:700; font-style:italic; }
-  :root { --bg1:#0b0f1a; --bg2:#2a0d16; --ink:#f4f6fb; --dim:rgba(244,246,251,.6); --line:rgba(255,255,255,.12); --card:rgba(10,12,18,.62);
-          --free:#2ee59d; --soon:#ffb547; --long:#ff4655; --closed:#8c92a0; --accent:#ff4655; }
+  :root { --bg1:#06080C; --bg2:#0c1630; --ink:#f4f6fb; --dim:rgba(244,246,251,.6); --line:rgba(255,255,255,.12); --card:rgba(10,12,18,.62);
+          --free:#2ee59d; --soon:#ffb547; --long:#ff4655; --closed:#8c92a0; --accent:#E3141F; }
   * { box-sizing:border-box; }
-  html { min-height:100%; background:#140c14 radial-gradient(120% 120% at 0% 0%, var(--bg1), var(--bg2)) no-repeat; background-size:100% 100%; background-attachment:fixed; }
+  html { min-height:100%; background:var(--ab-glow), #06080C; background-attachment:fixed; }
   body { margin:0; min-height:100vh; }
-  body { color:var(--ink); font-family:"Gibson", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  body { color:var(--ink); font-family:var(--body);
          padding:max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
   header { display:flex; align-items:center; gap:14px; max-width:1500px; margin:0 auto 18px; }
   header img { width:48px; height:48px; object-fit:contain; border-radius:10px; flex:none; }
   header .t { flex:1; min-width:0; }
-  header h1 { margin:0; font-weight:900; font-size:clamp(24px, 4.2vw, 56px); line-height:1; text-transform:uppercase; letter-spacing:.01em; }
+  header h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(24px, 4.2vw, 56px); line-height:1; text-transform:uppercase; letter-spacing:.01em; }
   header p { margin:4px 0 0; color:var(--dim); font-size:clamp(12px, 1.4vw, 18px); }
-  header .clock { font-weight:700; font-size:clamp(20px, 3vw, 44px); font-family:"Bahnschrift", "Segoe UI", system-ui, sans-serif; letter-spacing:.02em; }
+  header .clock { font-weight:700; font-size:clamp(20px, 3vw, 44px); font-family:var(--mono); letter-spacing:0; }
   .sum { max-width:1500px; margin:0 auto 16px; display:flex; flex-wrap:wrap; gap:8px 18px; color:var(--dim); font-size:clamp(13px, 1.4vw, 18px); }
   .sum b { color:var(--ink); }
   main { max-width:1500px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:14px; }
   .row { background:var(--card); border:1px solid var(--line); border-top:4px solid var(--c); border-radius:12px; padding:16px 18px 14px; display:flex; flex-direction:column; gap:8px; backdrop-filter:blur(10px); }
   .row.free { --c:var(--free); } .row.soon { --c:var(--soon); } .row.long { --c:var(--long); } .row.closed, .row.unknown { --c:var(--closed); }
   .row .top { display:flex; align-items:center; gap:10px; }
-  .row h2 { margin:0; font-weight:900; font-size:clamp(22px, 2.4vw, 34px); text-transform:uppercase; line-height:1; flex:1; min-width:0; }
+  .row h2 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(22px, 2.4vw, 34px); text-transform:uppercase; line-height:1; flex:1; min-width:0; }
   .tag { font-size:13px; font-weight:700; padding:3px 8px; border:1px solid var(--accent); color:var(--accent); border-radius:5px; letter-spacing:.06em; }
-  .big { font-weight:900; font-size:clamp(40px, 5.2vw, 76px); line-height:.95; color:var(--c); text-transform:uppercase; }
+  .big { font-family:var(--display); font-weight:800; font-size:clamp(40px, 5.2vw, 76px); line-height:.95; color:var(--c); text-transform:uppercase; }
   .big small { font-size:.42em; font-weight:700; margin-left:.15em; }
   .sub { color:var(--dim); font-size:clamp(14px, 1.3vw, 18px); }
   .sub b { color:var(--ink); }
