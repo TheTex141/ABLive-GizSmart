@@ -1,0 +1,61 @@
+name: Build AB Live GizSmart
+# Builds the Windows installer and portable .exe.
+# Run it from the Actions tab (Build AB Live GizSmart -> Run workflow) to get the files as downloads,
+# or push a version tag like v1.9.0 to also publish them on the Releases page. The app's in-app updater
+# reads that Releases page (installer + latest.yml).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      # The Gibson font files are licensed, so they're not in the public repo. If they're saved as the
+      # GIZSMART_FONTS_ZIP_BASE64 secret (a zip of the .ttf files, base64), they go back into the app here.
+      - name: Add licensed fonts (optional)
+        shell: bash
+        env:
+          FONTS: ${{ secrets.GIZSMART_FONTS_ZIP_BASE64 }}
+        run: |
+          if [ -z "$FONTS" ]; then echo "No fonts secret saved: building without Gibson (the app falls back to Bahnschrift / Segoe UI)."; exit 0; fi
+          echo "$FONTS" | base64 -d > fonts.zip && unzip -o -j fonts.zip '*.ttf' -d public/fonts && rm fonts.zip && ls public/fonts
+      - run: npm test
+      # Signing is automatic once a certificate is saved as repository secrets
+      # (Settings -> Secrets and variables -> Actions). Without it the app is built unsigned.
+      - name: Build Windows (installer + portable)
+        shell: bash
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CERT_PFX_BASE64 }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CERT_PASSWORD }}
+        run: |
+          if [ -z "$WIN_CSC_LINK" ]; then unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD; echo "No Windows certificate saved: building unsigned."; else echo "Signing with the saved Windows certificate."; fi
+          npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AB-Live-GizSmart-Windows
+          path: |
+            dist/*.exe
+            dist/latest*.yml
+            dist/*.blockmap
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

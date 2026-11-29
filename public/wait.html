@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>Wait times</title>
+<link rel="icon" href="favicon.png">
+<style>
+  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-Heavy.ttf); font-weight:900; }
+  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-Bold.ttf); font-weight:700; }
+  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-SemiBold.ttf); font-weight:600; }
+  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-Regular.ttf); font-weight:400; }
+  @font-face { font-family:"Gibson"; src:url(fonts/Gibson-BoldItalic.ttf); font-weight:700; font-style:italic; }
+  :root { --bg1:#0b0f1a; --bg2:#2a0d16; --ink:#f4f6fb; --dim:rgba(244,246,251,.6); --line:rgba(255,255,255,.12); --card:rgba(10,12,18,.62);
+          --free:#2ee59d; --soon:#ffb547; --long:#ff4655; --closed:#8c92a0; --accent:#ff4655; }
+  * { box-sizing:border-box; }
+  html { min-height:100%; background:#140c14 radial-gradient(120% 120% at 0% 0%, var(--bg1), var(--bg2)) no-repeat; background-size:100% 100%; background-attachment:fixed; }
+  body { margin:0; min-height:100vh; }
+  body { color:var(--ink); font-family:"Gibson", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+         padding:max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+  header { display:flex; align-items:center; gap:14px; max-width:1500px; margin:0 auto 18px; }
+  header img { width:48px; height:48px; object-fit:contain; border-radius:10px; flex:none; }
+  header .t { flex:1; min-width:0; }
+  header h1 { margin:0; font-weight:900; font-size:clamp(24px, 4.2vw, 56px); line-height:1; text-transform:uppercase; letter-spacing:.01em; }
+  header p { margin:4px 0 0; color:var(--dim); font-size:clamp(12px, 1.4vw, 18px); }
+  header .clock { font-weight:700; font-size:clamp(20px, 3vw, 44px); font-family:"Bahnschrift", "Segoe UI", system-ui, sans-serif; letter-spacing:.02em; }
+  .sum { max-width:1500px; margin:0 auto 16px; display:flex; flex-wrap:wrap; gap:8px 18px; color:var(--dim); font-size:clamp(13px, 1.4vw, 18px); }
+  .sum b { color:var(--ink); }
+  main { max-width:1500px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:14px; }
+  .row { background:var(--card); border:1px solid var(--line); border-top:4px solid var(--c); border-radius:12px; padding:16px 18px 14px; display:flex; flex-direction:column; gap:8px; backdrop-filter:blur(10px); }
+  .row.free { --c:var(--free); } .row.soon { --c:var(--soon); } .row.long { --c:var(--long); } .row.closed, .row.unknown { --c:var(--closed); }
+  .row .top { display:flex; align-items:center; gap:10px; }
+  .row h2 { margin:0; font-weight:900; font-size:clamp(22px, 2.4vw, 34px); text-transform:uppercase; line-height:1; flex:1; min-width:0; }
+  .tag { font-size:13px; font-weight:700; padding:3px 8px; border:1px solid var(--accent); color:var(--accent); border-radius:5px; letter-spacing:.06em; }
+  .big { font-weight:900; font-size:clamp(40px, 5.2vw, 76px); line-height:.95; color:var(--c); text-transform:uppercase; }
+  .big small { font-size:.42em; font-weight:700; margin-left:.15em; }
+  .sub { color:var(--dim); font-size:clamp(14px, 1.3vw, 18px); }
+  .sub b { color:var(--ink); }
+  .bar { height:8px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; display:flex; }
+  .bar i { display:block; height:100%; } .bar .f { background:var(--free); } .bar .u { background:var(--long); opacity:.85; } .bar .h { background:#9b8cff; }
+  .games { display:flex; flex-wrap:wrap; gap:5px; margin-top:2px; }
+  .games span { font-size:12px; font-weight:700; font-style:italic; text-transform:uppercase; padding:3px 7px; border-radius:4px; background:rgba(255,255,255,.08); }
+  footer { max-width:1500px; margin:18px auto 0; color:var(--dim); font-size:13px; text-align:center; }
+  .empty { grid-column:1/-1; text-align:center; color:var(--dim); padding:40px; font-size:18px; }
+  /* big screen / TV: fill the screen, no scrolling */
+  body.tv { height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+  body.tv header, body.tv .sum, body.tv main, body.tv footer { width:100%; }
+  body.tv .big { font-size:clamp(36px, 4.6vmin, 80px); }
+  body.tv main { flex:1; min-height:0; grid-auto-rows:1fr; align-content:stretch; }
+  body.tv .row { overflow:hidden; }
+</style>
+</head>
+<body>
+<header><img id="logo" src="app-icon.png" alt=""><div class="t"><h1 id="title">Wait times</h1><p id="subtitle">Estimated wait for a seat · updates live</p></div><div class="clock" id="clock"></div></header>
+<div class="sum" id="sum"></div>
+<main id="rows"><div class="empty">Loading...</div></main>
+<footer id="foot">Times are estimates from the sessions running now. Ask at the desk to book.</footer>
+<script src="core.js"></script>
+<script src="seatmap.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const params = new URLSearchParams(location.search), locked = params.get('locked') === '1';
+  if (locked || params.get('tv') === '1') document.body.classList.add('tv');
+  const DEF = { title: 'Wait times', subtitle: 'Estimated wait for a seat · updates live', games: true, round: 5, buffer: 0, hideClosed: false, couches: true, foot: 'Times are estimates from the sessions running now. Ask at the desk to book.' };
+  let app, logoTried = false;
+  const hhmm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  function waitText(min, o) {
+    if (min <= 2) return ['Any minute', ''];
+    const r = Math.max(1, +o.round || 1), m = Math.ceil(min / r) * r;
+    if (m >= 60) { const h = Math.floor(m / 60), mm = m % 60; return [`~${h}h${mm ? String(mm).padStart(2, '0') : ''}`, '']; }
+    return [`~${m}`, 'min'];
+  }
+  function render(a) {
+    const d = a.display || {};
+    // used as the live screen: follow the "Live screen shows" switch
+    if (locked && d.screen !== 'wait') { location.replace('output.html?locked=1'); return; }
+    const o = { ...DEF, ...(d.wait || {}) };
+    document.documentElement.style.setProperty('--accent', (d.style && d.style.accent) || '#ff4655');
+    $('#title').textContent = o.title || DEF.title; document.title = o.title || DEF.title;
+    $('#subtitle').textContent = o.subtitle || ''; $('#foot').textContent = o.foot || '';
+    if (!logoTried) { logoTried = true; const img = new Image(); img.onload = () => ($('#logo').src = img.src); img.src = `/api/applogo?r=${Date.now()}`; }
+    let rows = SeatMap.waits(a, o);
+    if (!o.couches) rows = rows.filter((r) => !r.couch);
+    if (o.hideClosed) rows = rows.filter((r) => r.status !== 'closed');
+    const freeAll = rows.reduce((n, r) => n + (r.status === 'closed' ? 0 : r.free), 0);
+    const waitsNow = rows.filter((r) => r.status === 'wait').map((r) => r.waitMin);
+    $('#sum').innerHTML = `<span><b>${freeAll}</b> seat${freeAll === 1 ? '' : 's'} free now</span>` + (waitsNow.length && !freeAll ? `<span>Shortest wait <b>${waitText(Math.min(...waitsNow), o).join(' ')}</b></span>` : '');
+    $('#rows').innerHTML = rows.map((r) => {
+      let cls, big, sub;
+      if (r.status === 'closed') { cls = 'closed'; big = 'Closed'; sub = 'Not open right now'; }
+      else if (r.status === 'free') { cls = 'free'; big = 'Free now'; sub = `<b>${r.free}</b> of ${r.live} ${r.couch ? (r.live === 1 ? 'couch' : 'couches') : (r.live === 1 ? 'seat' : 'seats')} free`; }
+      else if (r.status === 'unknown') { cls = 'unknown'; big = 'Full'; sub = 'All in use. Ask at the desk.'; }
+      else {
+        const [t, u] = waitText(r.waitMin, o); cls = r.waitMin <= 15 ? 'soon' : 'long'; big = `${esc(t)}${u ? `<small>${u}</small>` : ''}`;
+        sub = `Next ${r.couch ? 'couch' : 'seat'} free about <b>${hhmm(r.nextAt)}</b>${r.queue ? ` · ${r.queue} booked ahead` : ''}`;
+      }
+      const tot = Math.max(1, r.live), pct = (n) => (n / tot * 100).toFixed(1) + '%';
+      return `<section class="row ${cls}">
+        <div class="top"><h2>${esc(r.name)}</h2>${r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ''}</div>
+        <div class="big">${big}</div>
+        <div class="sub">${sub}</div>
+        ${r.status !== 'closed' ? `<div class="bar"><i class="f" style="width:${pct(r.free)}"></i><i class="h" style="width:${pct(r.held)}"></i><i class="u" style="width:${pct(r.inUse)}"></i></div>` : ''}
+        ${o.games && r.games.length && r.status !== 'closed' ? `<div class="games">${r.games.map((g) => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      </section>`;
+    }).join('') || '<div class="empty">No rows set up yet.</div>';
+  }
+  const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); if (app) render(app); };
+  app = GP.createApp(render);
+  app.init().then(tick);
+  setInterval(tick, 20000);
+})();
+</script>
+</body>
+</html>

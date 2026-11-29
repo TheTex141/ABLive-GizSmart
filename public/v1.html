@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB Live GizSmart 98</title>
+<link rel="icon" href="favicon.png">
+<style>
+  :root { --face:#c0c0c0; --hi:#ffffff; --lite:#dfdfdf; --shadow:#808080; --dark:#0a0a0a; --navy:#000080; --teal:#008080; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; }
+  body { background: var(--teal); font: 11px/1.3 "MS Sans Serif","Microsoft Sans Serif",Tahoma,Arial,sans-serif; color:#000;
+         -webkit-font-smoothing: none; font-smooth: never; overflow:hidden; user-select:none; }
+  input, textarea, button, select { font: inherit; color:#000; }
+
+  /* bevels */
+  .raised  { background:var(--face); box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--hi), inset -2px -2px var(--shadow), inset 2px 2px var(--lite); }
+  .sunken  { background:#fff; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--shadow), inset -2px -2px var(--lite), inset 2px 2px var(--dark); }
+  .groove  { border:1px solid var(--shadow); box-shadow: 1px 1px 0 var(--hi), inset 1px 1px 0 var(--hi); }
+  .status-field { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--shadow); padding:2px 4px; }
+
+  button { background:var(--face); border:none; min-width:75px; height:23px; padding:0 10px;
+           box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--hi), inset -2px -2px var(--shadow), inset 2px 2px var(--lite); cursor:pointer; }
+  button:active:not(:disabled) { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dark), inset -2px -2px var(--lite), inset 2px 2px var(--shadow); padding:1px 9px 0 11px; }
+  button:focus-visible { outline:1px dotted #000; outline-offset:-5px; }
+  button:disabled { color:var(--shadow); text-shadow:1px 1px 0 var(--hi); cursor:default; }
+  input[type=text], input[type=password], textarea { border:none; padding:3px 4px; background:#fff;
+           box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--shadow), inset -2px -2px var(--lite), inset 2px 2px var(--dark); outline:none; user-select:text; }
+  textarea { resize:vertical; font-family: "Fixedsys","Courier New",monospace; font-size:12px; }
+
+  /* checkbox */
+  .chk { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  .chk input { appearance:none; -webkit-appearance:none; margin:0; width:13px; height:13px; flex:none; background:#fff;
+               box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--shadow), inset -2px -2px var(--lite), inset 2px 2px var(--dark); }
+  .chk input:checked { background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v2H6zM5 1h1v2H5zM4 2h1v2H4zM3 3h1v2H3zM2 4h1v2H2zM1 3h1v2H1zM0 2h1v2H0z'/%3E%3C/svg%3E") 3px 3px no-repeat; }
+  .chk input:disabled { background-color:var(--face); }
+  .chk input[type=radio] { border-radius:50%; }
+  .chk input[type=radio]:checked { background: radial-gradient(circle, #000 0 2px, #fff 2.5px); }
+  .chk input:disabled:checked { filter: opacity(.45); }
+  .chk input:focus-visible + span { outline:1px dotted #000; }
+
+  /* window */
+  .desktop { position:absolute; inset:0 0 28px 0; padding:10px; }
+  .icons { position:absolute; left:6px; top:8px; display:flex; flex-direction:column; gap:14px; width:76px; }
+  .icon { display:flex; flex-direction:column; align-items:center; gap:3px; color:#fff; text-align:center; cursor:pointer; text-decoration:none; }
+  .icon span { padding:0 2px; }
+  .icon:focus span, .icon:hover span { background:var(--navy); outline:1px dotted #ff0; }
+  .win { position:absolute; left:96px; right:14px; top:10px; bottom:12px; display:flex; flex-direction:column; padding:3px; }
+  .title { height:18px; display:flex; align-items:center; gap:3px; padding:0 2px 0 3px; color:#fff; font-weight:bold;
+           background: linear-gradient(90deg, var(--navy), #1084d0); }
+  .title .t { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px; }
+  .tb { min-width:0; width:16px; height:14px; padding:0; display:grid; place-items:center; }
+  .tb svg { display:block; }
+  .menubar { display:flex; gap:0; padding:2px 0 1px; }
+  .menubar > div { position:relative; }
+  .menubar .m { padding:2px 7px; cursor:default; }
+  .menubar .m:hover, .menubar .open > .m { background:var(--navy); color:#fff; }
+  .menubar u { text-decoration:underline; }
+  .dropdown { display:none; position:absolute; top:100%; left:0; z-index:20; min-width:170px; padding:2px; }
+  .menubar .open .dropdown { display:block; }
+  .dropdown a { display:block; padding:3px 20px; color:#000; text-decoration:none; white-space:nowrap; cursor:default; }
+  .dropdown a:hover { background:var(--navy); color:#fff; }
+  .dropdown hr { border:none; border-top:1px solid var(--shadow); border-bottom:1px solid var(--hi); margin:3px 1px; }
+
+  .tabs { display:flex; padding:6px 6px 0; position:relative; z-index:1; }
+  .tab { padding:3px 10px 4px; margin-right:-1px; background:var(--face); position:relative; top:2px; cursor:pointer;
+         box-shadow: inset -1px 0 var(--dark), inset 1px 1px var(--hi), inset -2px 0 var(--shadow), inset 2px 2px var(--lite);
+         border-radius:3px 3px 0 0; }
+  .tab.on { top:0; padding-bottom:6px; z-index:2; margin:0 -2px; padding-left:12px; padding-right:12px; }
+  .tab:focus-visible { outline:1px dotted #000; outline-offset:-4px; }
+  .panel { flex:1; min-height:0; margin:0 6px; padding:10px; display:flex; flex-direction:column; gap:8px; overflow:auto; }
+  .panel[hidden] { display:none; }
+
+  fieldset { margin:0; padding:10px 8px 8px; border:none; position:relative; }
+  fieldset.groove { box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--hi), 1px 1px var(--hi); border:1px solid transparent; }
+  legend { padding:0 3px; background:var(--face); }
+
+  .split { display:grid; grid-template-columns: 250px 1fr; gap:10px; flex:1; min-height:0; }
+  .rowlist { display:flex; flex-direction:column; gap:7px; }
+  .rowitem small { display:block; margin-left:19px; color:#333; }
+  .rowitem small.bad { color:#a00000; }
+
+  .lv { flex:1; min-height:160px; overflow:auto; }
+  .lv table { width:100%; border-collapse:collapse; }
+  .lv th { position:sticky; top:0; text-align:left; font-weight:normal; padding:2px 6px; white-space:nowrap; z-index:1;
+           background:var(--face); box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--hi), inset -2px -2px var(--shadow); }
+  .lv td { padding:2px 6px; white-space:nowrap; }
+  .lv tr.removed td { color:var(--shadow); }
+  .lv tr:hover td { background:#e8e8f8; }
+  .lv tr.sel td { background:var(--navy); color:#fff; }
+  .lv tr.sel td.soon { color:#ff8080; }
+  .lv td.soon { color:#c00000; font-weight:bold; }
+  #bkLv tr { cursor:default; }
+  .lv .rows { color:#333; }
+  .lv tr.removed .rows { color:var(--shadow); }
+  .pill { display:inline-block; padding:0 4px; border:1px solid currentColor; font-size:10px; }
+  .btnrow { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .grow { flex:1; }
+
+  .issues { flex:1; min-height:120px; overflow:auto; padding:4px; }
+  .issue { display:flex; gap:8px; align-items:flex-start; padding:3px 2px; }
+  .issue svg { flex:none; margin-top:-1px; }
+  .log { height:120px; overflow:auto; padding:4px; font-family:"Fixedsys","Courier New",monospace; font-size:12px; white-space:pre; }
+
+  .rowedit { display:grid; grid-template-columns: 1fr 70px 1fr; gap:4px 8px; align-items:center; margin-bottom:4px; }
+  .rowedit textarea { grid-column: 1 / -1; height:96px; }
+  .rowedit label { color:#000; }
+  .roweds { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
+  .form { display:grid; grid-template-columns: 130px 1fr; gap:6px 8px; align-items:center; max-width:560px; }
+  pre.raw { margin:0; max-height:160px; overflow:auto; padding:6px; font-size:11px; user-select:text; }
+
+  .statusbar { display:flex; gap:2px; padding:2px 0 0; }
+  .statusbar .status-field:first-child { flex:1; }
+
+  /* taskbar */
+  .taskbar { position:fixed; left:0; right:0; bottom:0; height:28px; display:flex; align-items:center; gap:4px; padding:2px;
+             box-shadow: inset 0 1px var(--lite), inset 0 2px var(--hi); background:var(--face); }
+  .start { min-width:0; height:22px; padding:0 5px 0 3px; font-weight:bold; display:flex; align-items:center; gap:3px; }
+  .task { min-width:150px; height:22px; text-align:left; display:flex; align-items:center; gap:4px;
+          box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dark), inset -2px -2px var(--lite), inset 2px 2px var(--shadow);
+          background: repeating-conic-gradient(var(--face) 0 25%, #fff 0 50%) 0 0/2px 2px; font-weight:bold; }
+  .tray { margin-left:auto; height:22px; display:flex; align-items:center; gap:6px; padding:0 8px; }
+
+  #fmBox .fm-prev, #fmBox .fm-fields { background:#fff; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--shadow), inset -2px -2px var(--lite), inset 2px 2px var(--dark); padding:2px; }
+  #fmBox .fm-prev th { background:var(--face); font-weight:normal; box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--hi); }
+  #fmBox .fm-prev td.st-free { color:#007000; } #fmBox .fm-prev td.st-use { color:#a05000; } #fmBox .fm-prev td.st-down { color:#c00000; }
+  #fmBox select { font:inherit; }
+  /* right-click menu */
+  .ctxmenu { position:fixed; z-index:45; min-width:190px; padding:2px; }
+  .ctxmenu[hidden] { display:none; }
+  .ctxmenu a { display:block; padding:3px 20px; color:#000; text-decoration:none; white-space:nowrap; cursor:default; }
+  .ctxmenu a:hover:not(.dis), .ctxmenu a:focus { background:var(--navy); color:#fff; outline:none; }
+  .ctxmenu a.b { font-weight:bold; } .ctxmenu a.dis { color:var(--shadow); text-shadow:1px 1px 0 var(--hi); }
+  .ctxmenu .h { padding:3px 8px 4px; color:var(--shadow); }
+  .ctxmenu hr { border:none; border-top:1px solid var(--shadow); border-bottom:1px solid var(--hi); margin:3px 1px; }
+  #bkInfo dl { display:grid; grid-template-columns:90px 1fr; gap:4px 6px; margin:8px 0; }
+  #bkInfo dt { color:#333; } #bkInfo dd { margin:0; }
+  #bkInfo .big { font: bold 26px "Courier New", monospace; margin:6px 0 2px; }
+  #bkInfo .big.soon { color:#c00000; }
+  #bkInfo .acts { display:flex; flex-direction:column; gap:4px; margin-top:8px; }
+  #bkInfo .acts button { text-align:left; }
+  #bkInfo .stat { display:flex; justify-content:space-between; padding:2px 0; }
+  #rvLv td { white-space:normal; vertical-align:top; } #rvLv tr.late td { color:#c00000; } #rvLv tr.due td:first-child { color:#a06000; font-weight:bold; }
+  .sm-seat.resv::after { border-color:#6c5ce7 !important; }
+  #bkInfo .key i { display:inline-block; width:12px; height:12px; border:1px solid #000; vertical-align:-2px; margin-right:6px; }
+
+  /* message box */
+  .modal { position:fixed; inset:0; display:none; place-items:center; z-index:50; }
+  .modal.show { display:grid; }
+  .msg { width:min(440px, 92vw); padding:3px; }
+  .msg .body { display:flex; gap:12px; padding:14px 12px 8px; }
+  .msg .body ul { margin:4px 0 0; padding-left:16px; max-height:200px; overflow:auto; }
+  .msg .btnrow { justify-content:center; padding:6px 0 10px; }
+
+  @media (max-width: 760px) {
+    .icons { display:none; }
+    .win { left:6px; right:6px; }
+    .split { grid-template-columns: 1fr; }
+    .lv { min-height:280px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pc" viewBox="0 0 32 32" shape-rendering="crispEdges">
+      <rect x="4" y="3" width="24" height="18" fill="#c0c0c0"/><rect x="4" y="3" width="24" height="1" fill="#fff"/><rect x="4" y="3" width="1" height="18" fill="#fff"/>
+      <rect x="27" y="3" width="1" height="18" fill="#000"/><rect x="4" y="20" width="24" height="1" fill="#000"/>
+      <rect x="7" y="6" width="18" height="12" fill="#008080"/><rect x="8" y="7" width="8" height="4" fill="#00a8a8"/>
+      <rect x="12" y="21" width="8" height="3" fill="#808080"/><rect x="6" y="24" width="20" height="5" fill="#c0c0c0"/>
+      <rect x="6" y="28" width="20" height="1" fill="#000"/><rect x="6" y="24" width="20" height="1" fill="#fff"/><rect x="18" y="26" width="6" height="1" fill="#000"/>
+    </symbol>
+    <symbol id="i-pad" viewBox="0 0 32 32" shape-rendering="crispEdges">
+      <path d="M6 10h20v2h2v10h-2v2h-6v-2h-8v2H6v-2H4V12h2z" fill="#000"/>
+      <path d="M7 11h18v2h2v8h-2v2h-4v-2H11v2H7v-2H5v-8h2z" fill="#808080"/>
+      <path d="M7 11h18v1H7zM5 13h2v1H5z" fill="#c0c0c0"/>
+      <rect x="8" y="15" width="6" height="2" fill="#000"/><rect x="10" y="13" width="2" height="6" fill="#000"/>
+      <rect x="20" y="13" width="2" height="2" fill="#ff0000"/><rect x="23" y="15" width="2" height="2" fill="#00ff00"/><rect x="20" y="17" width="2" height="2" fill="#0000ff"/><rect x="17" y="15" width="2" height="2" fill="#ffff00"/>
+    </symbol>
+    <symbol id="i-board" viewBox="0 0 32 32" shape-rendering="crispEdges">
+      <rect x="3" y="4" width="26" height="19" fill="#000"/><rect x="5" y="6" width="22" height="15" fill="#000080"/>
+      <rect x="7" y="8" width="12" height="2" fill="#fff"/><rect x="7" y="12" width="16" height="2" fill="#fff"/><rect x="7" y="16" width="9" height="2" fill="#fff"/>
+      <rect x="15" y="23" width="2" height="4" fill="#808080"/><rect x="10" y="27" width="12" height="2" fill="#808080"/>
+    </symbol>
+    <symbol id="i-err" viewBox="0 0 32 32" shape-rendering="crispEdges"><circle cx="16" cy="16" r="13" fill="#ff0000" stroke="#800000"/><path d="M10 10l12 12M22 10L10 22" stroke="#fff" stroke-width="3"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M16 2L30 29H2z" fill="#ffff00" stroke="#000"/><rect x="15" y="10" width="3" height="11" fill="#000"/><rect x="15" y="23" width="3" height="3" fill="#000"/></symbol>
+    <symbol id="i-info" viewBox="0 0 32 32" shape-rendering="crispEdges"><circle cx="16" cy="16" r="13" fill="#fff" stroke="#000"/><rect x="14" y="13" width="4" height="12" fill="#000080"/><rect x="14" y="7" width="4" height="4" fill="#000080"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="1" y="2" width="6" height="5" fill="#ff0000"/><rect x="8" y="2" width="6" height="5" fill="#00a000"/>
+      <rect x="1" y="8" width="6" height="5" fill="#0000ff"/><rect x="8" y="8" width="6" height="5" fill="#ffff00"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="desktop">
+  <div class="icons">
+    <a class="icon" href="#" tabindex="0" data-go="games"><img src="app-icon.png" width="32" height="32" alt=""><span>GizSmart</span></a>
+    <a class="icon" href="#" data-go="output"><svg width="32" height="32"><use href="#i-board"/></svg><span>Output Screen</span></a>
+    <a class="icon" href="#" data-act="v2"><svg width="32" height="32"><use href="#i-pc"/></svg><span>Modern V2</span></a>
+  </div>
+
+  <div class="win raised" id="win">
+    <div class="title">
+      <div class="t"><img src="app-icon.png" width="16" height="16" alt=""> AB Live GizSmart</div>
+      <button class="tb" aria-label="Minimise" tabindex="-1" id="tbMin" title="Minimise"><svg width="8" height="7"><rect x="0" y="5" width="6" height="2"/></svg></button>
+      <button class="tb" aria-label="Full screen" tabindex="-1" id="tbMax" title="Full screen (F11)"><svg width="9" height="9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg></button>
+      <button class="tb" aria-label="Close" style="margin-left:2px" tabindex="-1" id="tbClose" title="Close"><svg width="8" height="7"><path d="M0 0h2l2 2 2-2h2L5 3.5 8 7H6L4 5 2 7H0l3-3.5z"/></svg></button>
+    </div>
+
+    <div class="menubar" id="menubar">
+      <div><div class="m"><u>F</u>ile</div>
+        <div class="dropdown raised">
+          <a data-act="copy">Copy available list</a>
+          <a data-go="output">Output to monitor...</a><a data-act="design">Design output layout...</a>
+          <hr><a data-act="refresh">Refresh Gizmo now</a>
+          <hr><a data-act="v2">Switch to V2 (Modern)</a>
+        </div></div>
+      <div><div class="m"><u>E</u>dit</div>
+        <div class="dropdown raised">
+          <a data-act="all">Select all games</a><a data-act="none">Select none</a>
+          <hr><a data-act="rowson">Turn all rows on</a>
+        </div></div>
+      <div><div class="m"><u>V</u>iew</div>
+        <div class="dropdown raised">
+          <a data-go="games">Games</a><a data-go="bookings">Bookings</a><a data-go="output">Output</a><a data-go="errors">Error Check</a><a data-go="settings">Settings</a>
+        </div></div>
+      <div><div class="m"><u>H</u>elp</div>
+        <div class="dropdown raised"><a data-act="updates">Check for updates…</a><a data-act="about">About GizSmart</a></div></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <div class="tab on" role="tab" tabindex="0" data-tab="games">Games</div>
+      <div class="tab" role="tab" tabindex="0" data-tab="bookings" id="bkTab">Bookings</div>
+      <div class="tab" role="tab" tabindex="0" data-tab="output" id="outTab">Output</div>
+      <div class="tab" role="tab" tabindex="0" data-tab="errors" id="errTab">Error Check</div>
+      <div class="tab" role="tab" tabindex="0" data-tab="settings">Settings</div>
+    </div>
+
+    <!-- GAMES -->
+    <div class="panel raised" data-panel="games">
+      <div class="split">
+        <fieldset class="groove"><legend>PC Rows</legend>
+          <div class="rowlist" id="rows"></div>
+          <div class="btnrow" style="margin-top:12px"><button data-act="rowson">All rows on</button></div>
+        </fieldset>
+        <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
+          <div class="lv sunken" id="lv"></div>
+          <div class="btnrow">
+            <button data-act="all">Select <u>A</u>ll</button>
+            <button data-act="none">Select <u>N</u>one</button>
+            <span class="grow"></span>
+            <button data-act="copy">Copy List</button>
+            <button data-go="output">Output...</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="panel raised" data-panel="bookings" hidden>
+      <div class="btnrow">
+        <span>View:</span>
+        <label class="chk"><input type="radio" name="bkview" value="map" checked><span>Seat map</span></label>
+        <label class="chk"><input type="radio" name="bkview" value="list"><span>List</span></label>
+        <span class="grow"></span>
+        <label class="chk"><input type="checkbox" id="bkPublic"><span>Show booking countdowns on public screen</span></label>
+      </div>
+      <div class="split" id="bkMapWrap" style="grid-template-columns:1fr 290px">
+        <div class="sunken" style="padding:2px;min-height:0;display:flex"><div id="bkMap" style="flex:1;--sm-bg:#2b2b2b"></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px;min-height:0">
+          <fieldset class="groove" style="overflow:auto;flex:1 1 55%;min-height:0"><legend>Details</legend><div id="bkInfo"></div></fieldset>
+          <fieldset class="groove" style="flex:1 1 45%;min-height:0;display:flex;flex-direction:column"><legend>Reservations</legend>
+            <div class="lv sunken" id="rvLv" style="min-height:80px"></div>
+            <div class="btnrow" style="margin-top:6px"><button data-act="rvadd">Reserve...</button><button data-act="rvcheckin">Check In</button><button data-act="rvcancel">Cancel</button></div>
+          </fieldset>
+        </div>
+      </div>
+      <div id="bkListWrap" style="display:none;flex:1;min-height:0;flex-direction:column;gap:8px">
+        <div class="lv sunken" id="bkLv"></div>
+        <fieldset class="groove"><legend>Book selected</legend>
+          <div class="btnrow">
+            <label>Time:&nbsp;<select id="bkMin"></select></label>
+            <label>Name:&nbsp;<input type="text" id="bkName" style="width:140px"></label>
+            <label class="chk" id="bkSellWrap" hidden><input type="checkbox" id="bkSell" checked><span>Sell in Gizmo</span></label>
+            <button data-act="bkbook">Book</button><button data-act="bkext15">+15 min</button><button data-act="bkext30">+30 min</button><button data-act="bkend">End</button>
+          </div>
+        </fieldset>
+      </div>
+      <p style="margin:0">Right-click a desk or couch and choose <b>Book...</b> Click for details; Shift-click or drag a box to pick several.</p>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="panel raised" data-panel="output" hidden>
+      <div class="split" style="grid-template-columns:270px 1fr">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <fieldset class="groove"><legend>Send to monitor</legend>
+            <div id="mons" class="rowlist"></div>
+            <div class="btnrow" style="margin-top:10px"><button data-act="golive">Go Live</button><button data-act="stoplive">Stop</button></div>
+            <p id="liveState" style="margin:8px 0 0">Output is off.</p>
+          </fieldset>
+          <fieldset class="groove"><legend>Layout</legend>
+            <p style="margin:0 0 8px">Seat map, background, games list, fonts and timers are set in the layout designer. Changes show on the live screen straight away.</p>
+            <div class="btnrow"><button data-act="design">Design Layout...</button></div>
+          </fieldset>
+          <fieldset class="groove"><legend>Games list on screen</legend>
+            <div class="rowlist" id="grpRadios">
+              <label class="chk"><input type="radio" name="grp" value="sections"><span>Sections (Couch, Co-op, 18+...)</span></label>
+              <label class="chk"><input type="radio" name="grp" value="row"><span>Per row</span></label>
+              <label class="chk"><input type="radio" name="grp" value="none"><span>A to Z</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="groove"><legend>Seats on the live screen</legend>
+            <label class="chk"><input type="checkbox" data-ls="look"><span>Same as the Bookings page (green free, red in use, grey unavailable)</span></label>
+            <label class="chk"><input type="checkbox" data-ls="names"><span>Show player names</span></label>
+            <label class="chk"><input type="checkbox" data-ls="times"><span>Show time left</span></label>
+          </fieldset>
+          <fieldset class="groove"><legend>Wait times web page</legend>
+            <div id="wlBox"></div>
+          </fieldset>
+          <fieldset class="groove"><legend>Event box</legend>
+            <label class="chk"><input type="checkbox" id="evOn"><span>Show the event box (tournament, QR sign-up). Set it up in Design Layout &gt; Event box.</span></label>
+          </fieldset>
+          <fieldset class="groove"><legend>App logo</legend>
+            <div class="btnrow"><button data-act="logopick">Browse...</button><button data-act="logoclear">Remove</button></div>
+            <input type="file" id="appLogoFile" accept="image/*" hidden>
+          </fieldset>
+        </div>
+        <fieldset class="groove" style="display:flex;flex-direction:column;min-height:0"><legend>Preview</legend>
+          <div class="sunken" id="preview" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;padding:2px">
+            <iframe src="output.html?locked=1" title="Output preview" tabindex="-1" style="position:absolute;left:2px;top:2px;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none"></iframe>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- ERRORS -->
+    <div class="panel raised" data-panel="errors" hidden>
+      <fieldset class="groove" style="flex:1;display:flex;flex-direction:column;min-height:0"><legend>Self check</legend>
+        <div class="issues sunken" id="issues"></div>
+      </fieldset>
+      <fieldset class="groove"><legend>Changes tonight</legend>
+        <div class="log sunken" id="log"></div>
+      </fieldset>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel raised" data-panel="settings" hidden>
+      <fieldset class="groove"><legend>Rows and games</legend>
+        <p style="margin:0 0 8px">One game per line. Limit a game to certain PCs the same way as your sheet, e.g. <b>Dusk (69-72 only)</b>. PC numbers are your Gizmo host numbers, e.g. <b>57-76</b>.</p>
+        <div class="roweds" id="roweds"></div>
+        <p style="margin:14px 0 6px"><b>Games list sections</b> (headings on the output screen, in order. A game can be in more than one.)</p>
+        <div class="roweds" id="secEds"></div>
+        <div class="btnrow" style="margin-top:6px"><button data-act="addsec">Add Section</button></div>
+        <div class="btnrow" style="margin-top:10px">
+          <button data-act="check">Check</button>
+          <button data-act="apply">Apply</button>
+          <span class="grow"></span>
+          <button data-act="reset">Restore defaults</button>
+        </div>
+      </fieldset>
+      <fieldset class="groove"><legend>Read the Gizmo admin page</legend>
+        <div id="gwBox"></div>
+      </fieldset>
+      <fieldset class="groove"><legend>Gizmo connection (Web API)</legend>
+        <div id="gzform"></div>
+      </fieldset>
+      <fieldset class="groove"><legend>Match Gizmo's PC details</legend>
+        <p style="margin:0 0 8px">If free PCs show as unavailable, or busy PCs and their time left don't show, fix it here. Press Read PCs from Gizmo, check the preview against Gizmo, change any wrong line, then Save matches.</p>
+        <div id="fmBox"></div>
+      </fieldset>
+    </div>
+
+    <div class="statusbar">
+      <div class="status-field" id="sb1">Loading...</div>
+      <div class="status-field" id="sb2" style="min-width:190px">Gizmo: off</div>
+    </div>
+  </div>
+</div>
+
+<div class="taskbar">
+  <button class="start" data-act="about"><svg width="16" height="16"><use href="#i-flag"/></svg>Start</button>
+  <div style="width:2px;height:20px;box-shadow:inset 1px 0 var(--shadow), inset -1px 0 var(--hi)"></div>
+  <button class="task"><img src="app-icon.png" width="16" height="16" alt="">GizSmart</button>
+  <div class="tray status-field"><svg width="16" height="16"><use href="#i-pc"/></svg><span id="clock"></span></div>
+</div>
+
+<div class="ctxmenu raised" id="ctx" hidden></div>
+<div class="modal" id="modal">
+  <div class="msg raised" role="alertdialog" aria-modal="true">
+    <div class="title"><div class="t" id="mTitle">GizSmart</div>
+      <button class="tb" aria-label="Close" data-close><svg width="8" height="7"><path d="M0 0h2l2 2 2-2h2L5 3.5 8 7H6L4 5 2 7H0l3-3.5z"/></svg></button></div>
+    <div class="body"><svg width="32" height="32" id="mIcon"><use href="#i-info"/></svg><div id="mBody"></div></div>
+    <div class="btnrow" id="mBtns"></div>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="seatmap.js"></script>
+<script src="fieldmap.js"></script>
+<script src="gizmoweb.js"></script>
+<script src="qr.js"></script>
+<script src="waitlink.js"></script>
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const icon = (lvl) => `<svg width="16" height="16"><use href="#i-${lvl === 'error' ? 'err' : lvl}"/></svg>`;
+  let current = 'games';
+
+  function msgbox(title, html, kind = 'info', buttons = [['OK', null]]) {
+    $('#mTitle').textContent = title; $('#mBody').innerHTML = html;
+    $('#mIcon').innerHTML = `<use href="#i-${kind === 'error' ? 'err' : kind}"/>`;
+    $('#mBtns').innerHTML = '';
+    buttons.forEach(([label, fn], i) => {
+      const b = document.createElement('button'); b.textContent = label;
+      b.onclick = () => { $('#modal').classList.remove('show'); fn && fn(); };
+      $('#mBtns').appendChild(b); if (i === 0) setTimeout(() => b.focus(), 0);
+    });
+    $('#modal').classList.add('show');
+  }
+  $('[data-close]').onclick = () => $('#modal').classList.remove('show');
+
+  function render(app) {
+    const v = app.view();
+    const { result } = v;
+
+    // Rows
+    $('#rows').innerHTML = result.rows.map((r) => {
+      let sub, bad = false;
+      if (r.gizmoOff) { sub = `All PCs down in Gizmo`; bad = true; }
+      else if (r.manualOff) { sub = 'Switched off'; bad = true; }
+      else if (r.pcsUp !== null) { sub = `${r.pcsUp}/${r.pcs.length} PCs up` + (r.pcsDown ? ` (down: ${r.downPcs.join(', ')})` : ''); bad = r.pcsDown > 0; }
+      else sub = r.pcs ? `PCs ${r.range}` : 'No PC numbers set';
+      return `<div class="rowitem"><label class="chk"><input type="checkbox" data-row="${r.id}" ${r.available ? 'checked' : ''} ${r.gizmoOff ? 'disabled' : ''}><span>${esc(r.name)}${r.tag ? ` <span class="pill">${esc(r.tag)}</span>` : ''} &nbsp;(${r.games.length})</span></label><small class="${bad ? 'bad' : ''}">${esc(sub)}</small></div>`;
+    }).join('');
+
+    // Games list view
+    const lv = $('#lv'); const top = lv.scrollTop;
+    lv.innerHTML = `<table><thead><tr><th style="width:55%">Game</th><th>Rows</th><th>Status</th></tr></thead><tbody>${
+      result.games.map((g) => {
+        const st = g.status === 'removed' ? 'Unavailable' : g.status === 'off' ? 'Not offered' : g.status === 'partial' ? 'Partial' : 'Available';
+        return `<tr class="${g.status === 'removed' ? 'removed' : ''}" title="${esc(g.reason)}">
+          <td><label class="chk"><input type="checkbox" data-game="${g.key}" ${g.status === 'on' || g.status === 'partial' ? 'checked' : ''} ${g.selectable ? '' : 'disabled'}><span>${esc(g.name)}${g.tags.length ? ` <span class="pill">${esc(g.tags.join(' '))}</span>` : ''}</span></label></td>
+          <td class="rows">${esc(g.entries.map((e) => e.rowName.replace('Couch PCs', 'Couch') + (e.pcs ? ` [${e.pcs}]` : '')).join(', '))}</td>
+          <td>${st}</td></tr>`;
+      }).join('')}</tbody></table>`;
+    lv.scrollTop = top;
+
+    // Issues
+    const errs = v.issues.filter((i) => i.level === 'error').length;
+    const warns = v.issues.filter((i) => i.level === 'warn').length;
+    $('#errTab').textContent = `Error Check${errs || warns ? ` (${errs + warns})` : ''}`;
+    $('#issues').innerHTML = v.issues.length ? v.issues.map((i) => `<div class="issue">${icon(i.level)}<div>${esc(i.msg)}</div></div>`).join('') : `<div class="issue">${icon('info')}<div>No problems found.</div></div>`;
+    $('#log').textContent = v.log.length ? v.log.join('\n') : 'Nothing has changed yet.';
+
+    renderBk(app); renderMap(app); renderRv(); syncLs();
+    if (!window.__wl && window.WaitLink) window.__wl = WaitLink.mount($('#wlBox'), app, {}); else if (window.__wl) window.__wl.sync();
+    const grp = (app.display && app.display.side && app.display.side.group) || 'sections';
+    $$('#grpRadios input').forEach((r) => (r.checked = r.value === grp));
+    $('#evOn').checked = !!(app.display && app.display.promo && app.display.promo.on);
+    // Status bar
+    $('#sb1').textContent = `${result.available.length} of ${result.games.length} game(s) available` + (result.removed.length ? `   ${result.removed.length} removed by rows` : '') + (errs ? `   ${errs} error(s)` : '');
+    const g = v.gizmo;
+    $('#sb2').textContent = !g.enabled ? 'Gizmo: off (manual)' : g.ok ? `Gizmo: ${g.count} PCs @ ${new Date(g.at).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' })}` : 'Gizmo: not connected';
+    if (!settingsBuilt && current === 'settings') buildSettings(app);
+  }
+
+  // ---- Output tab
+  let selMon = null;
+  async function refreshMons() {
+    const D = window.desktop;
+    if (!D) { $('#mons').innerHTML = '<p style="margin:0">Monitor output works in the desktop app.</p>'; return; }
+    const [mons, st] = await Promise.all([D.displays(), D.outputStatus()]);
+    if (selMon === null) selMon = st.displayId ?? (mons.find((m) => !m.primary) || mons[0]).id;
+    $('#mons').innerHTML = mons.map((m, i) => `<label class="chk"><input type="radio" name="mon" value="${m.id}" ${m.id === selMon ? 'checked' : ''} style="border-radius:50%"><span>Monitor ${i + 1}${m.primary ? ' (main)' : ''} - ${m.bounds.width} x ${m.bounds.height}</span></label>`).join('');
+    $('#liveState').innerHTML = st.open ? '<b style="color:#c00000">LIVE</b> on the selected monitor.' : 'Output is off.';
+  }
+  $('#evOn').addEventListener('change', (e) => { const d = JSON.parse(JSON.stringify(app.display || {})); d.promo = { ...(d.promo || {}), on: e.target.checked }; app.saveDisplay(d); });
+  $('#grpRadios').addEventListener('change', (e) => { if (e.target.name !== 'grp') return; const d = JSON.parse(JSON.stringify(app.display || {})); d.side = { ...(d.side || {}), group: e.target.value }; app.saveDisplay(d); });
+  $('#mons').addEventListener('change', (e) => { if (e.target.name === 'mon') selMon = +e.target.value; });
+  $('#appLogoFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; await fetch('/api/applogo', { method: 'POST', headers: { 'Content-Type': f.type || 'image/png' }, body: f }); msgbox('App logo', 'Logo updated. It shows in V2 and on the desktop.'); };
+  function fitPreview() { const pv = $('#preview'), f = $('iframe', pv); f.style.transform = `scale(${(pv.clientWidth - 4) / 1920})`; }
+  addEventListener('resize', fitPreview);
+  if (window.desktop && window.desktop.onOutputChanged) window.desktop.onOutputChanged(refreshMons);
+
+  // ---- Bookings
+  const bkSel = new Set(); let sellOn = false; let pageSell = false;
+  $('#bkMin').innerHTML = [15, 30, 45, 60, 90, 120, 180, 240].map((m) => `<option value="${m}" ${m === 60 ? 'selected' : ''}>${m < 60 ? m + ' minutes' : m / 60 + (m === 60 ? ' hour' : ' hours')}</option>`).join('');
+  function renderBk(app) {
+    if ($('#bkName') === document.activeElement) return;
+    const lv = $('#bkLv'), top = lv.scrollTop, rows = app.bookables();
+    let busy = 0;
+    lv.innerHTML = `<table><thead><tr><th>Seat</th><th>Row</th><th>Status</th><th>Time left</th></tr></thead><tbody>${rows.map((s) => {
+      const b = app.booking(s.key), t = app.timerFor(s.key), down = s.row && (!s.row.available || (s.pc != null && s.row.downPcs.includes(+s.pc)));
+      if (b || t) busy++;
+      const st = down ? 'Unavailable' : b ? `Booked${b.name ? ' - ' + b.name : ''}${b.sold ? ' (sold)' : ''}` : t ? `Gizmo session${t.name ? ' - ' + t.name : ''}` : 'Free';
+      return `<tr data-key="${esc(s.key)}" data-pc="${s.pc ?? ''}" class="${bkSel.has(s.key) ? 'sel' : ''}${down ? ' removed' : ''}"><td>${esc(s.label)}</td><td>${esc(s.row ? s.row.name : '')}</td><td>${esc(st)}</td><td ${t ? `data-ends="${t.endsAt}"` : ''}>${t ? '' : '-'}</td></tr>`;
+    }).join('')}</tbody></table>`;
+    lv.scrollTop = top;
+    $('#bkTab').textContent = busy ? `Bookings (${busy})` : 'Bookings';
+    $('#bkPublic').checked = !!(app.display && app.display.timers && app.display.timers.app);
+    $('#bkSellWrap').hidden = !sellOn;
+    tickBk();
+  }
+  function tickBk() { const now = Date.now(); for (const el of $$('#bkLv [data-ends]')) { const l = +el.dataset.ends - now; el.textContent = GP.fmtLeft(l); el.classList.toggle('soon', l < 300000); } }
+  setInterval(tickBk, 1000);
+  $('#bkLv').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]'); if (!tr) return;
+    if (!(e.ctrlKey || e.shiftKey)) bkSel.clear();
+    bkSel.has(tr.dataset.key) ? bkSel.delete(tr.dataset.key) : bkSel.add(tr.dataset.key);
+    renderBk(app);
+  });
+  $('#bkPublic').onchange = (e) => { const d = JSON.parse(JSON.stringify(app.display || {})); d.timers = { ...(d.timers || {}), app: e.target.checked }; app.saveDisplay(d); };
+  async function bookSelected() {
+    if (!bkSel.size) return msgbox('Bookings', 'Click a seat in the list first. Hold Ctrl to pick several.');
+    const m = +$('#bkMin').value, name = $('#bkName').value.trim();
+    const failed = [];
+    for (const key of [...bkSel]) {
+      const pc = (key.match(/^pc:(\d+)$/) || [])[1]; let sold = false;
+      if (sellOn && $('#bkSell').checked && pc) {
+        const r = await (await fetch('/api/gizmo/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pc: +pc, minutes: m, username: name }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+        if (r.ok) sold = true; else failed.push(`PC ${pc}: ${r.error}`);
+      }
+      app.book(key, m, { name, sold });
+    }
+    $('#bkName').value = '';
+    if (failed.length) msgbox('Gizmo', `Booked in the app, but Gizmo didn't take the sale for:<ul>${failed.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`, 'warn');
+  }
+
+  // ---- Booking seat map
+  const mapSel = new Set(); let bkView = 'map';
+  const STATE = { free: 'Free', booked: 'Booked', gizmo: 'Gizmo session', down: 'Unavailable' };
+  const minLabel = (m) => (m < 60 ? m + ' minutes' : m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : m / 60 + (m === 60 ? ' hour' : ' hours'));
+  const clock = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  function renderMap(app) {
+    if (bkView !== 'map' || $('[data-panel=bookings]').hidden) return;
+    SeatMap.render($('#bkMap'), app, { sel: mapSel });
+    const sel = [...mapSel].map((k) => SeatMap.info(app, k)), box = $('#bkInfo');
+    if (!sel.length) {
+      const all = app.bookables().map((b) => SeatMap.info(app, b.key)), c = (st) => all.filter((x) => x.state === st).length, seat = (app.display && app.display.seat) || {};
+      box.innerHTML = `<div class="stat"><span>Free</span><b>${c('free')}</b></div><div class="stat"><span>Booked in app</span><b>${c('booked')}</b></div>
+        <div class="stat"><span>Gizmo sessions</span><b>${c('gizmo')}</b></div><div class="stat"><span>Unavailable</span><b>${c('down')}</b></div>
+        <div class="key" style="margin-top:10px;display:grid;gap:4px"><span><i style="background:${esc(seat.up || '#d8d8d8')}"></i>Free</span><span><i style="background:${esc(seat.use || '#f5a623')};outline:2px solid #ff4655"></i>Booked (red edge)</span><span><i style="background:${esc(seat.use || '#f5a623')}"></i>Gizmo session</span><span><i style="background:${esc(seat.down || '#4b4b4b')}"></i>Unavailable</span><span><i style="border:2px dashed #6c5ce7"></i>Reserved</span></div>
+        <p>Right-click a seat to book it.</p>`;
+    } else if (sel.length === 1) {
+      const x = sel[0], b = x.booking, t = x.timer, h = x.host;
+      box.innerHTML = `<b style="font-size:14px">${esc(x.label)}</b><br>${STATE[x.state]}
+        ${t ? `<div class="big" data-ends="${t.endsAt}"></div>left, ends ${clock(t.endsAt)}` : ''}
+        <dl>${x.pc != null ? `<dt>PC number:</dt><dd>${x.pc}</dd>` : ''}${x.row ? `<dt>Row:</dt><dd>${esc(x.row.name)}${x.row.tag ? ' (' + esc(x.row.tag) + ')' : ''}</dd>` : ''}
+        ${b ? `<dt>Booked by:</dt><dd>${esc(b.name || '-')}</dd><dt>Booked:</dt><dd>${clock(b.startedAt)}, ${minLabel(b.minutes)}</dd><dt>Sold in Gizmo:</dt><dd>${b.sold ? 'Yes' : 'No'}</dd>` : ''}
+        ${x.state === 'gizmo' ? `<dt>Gizmo user:</dt><dd>${esc((t && t.name) || (h && h.user) || '-')}</dd>` : ''}
+        ${h ? `<dt>Gizmo:</dt><dd>${h.up ? (h.inUse ? 'In use' : 'Online') : 'Down'}</dd>` : x.gizmo ? '' : '<dt>Timer:</dt><dd>Kept by the app</dd>'}
+        ${x.state === 'down' ? `<dt>Why:</dt><dd>${esc(x.why)}</dd>` : ''}
+        ${x.reservation ? `<dt>Reserved:</dt><dd>${esc(x.reservation.name || '-')}${x.reservation.game ? ' (' + esc(x.reservation.game) + ')' : ''}</dd>` : ''}</dl>
+        <div class="acts">${acts98(sel)}</div>`;
+    } else {
+      box.innerHTML = `<b>${sel.length} seats selected</b><div style="margin:6px 0;max-height:160px;overflow:auto">${sel.map((x) => `<div class="stat"><span>${esc(x.label)}</span><span>${STATE[x.state]}</span></div>`).join('')}</div><div class="acts">${acts98(sel)}</div>`;
+    }
+    tickMap();
+  }
+  function acts98(sel) { return SeatMap.menuFor(app, sel.map((x) => x.key)).filter((i) => i.id && i.id !== 'details' && !i.disabled).map((i) => `<button data-act3="${i.id}">${esc(i.label.replace(/ \(\d+ booked\)$/, ''))}</button>`).join(''); }
+  function tickMap() {
+    const now = Date.now();
+    for (const el of $$('#bkInfo [data-ends]')) { const l = +el.dataset.ends - now; el.textContent = GP.fmtLeft(l); el.classList.toggle('soon', l < 300000); }
+    if (bkView === 'map') SeatMap.tick($('#bkMap'));
+  }
+  setInterval(tickMap, 1000);
+  function closeCtx() { $('#ctx').hidden = true; }
+  function openCtx(keys, x, y) {
+    const m = $('#ctx');
+    m.innerHTML = SeatMap.menuFor(app, keys).map((i) => i.sep ? '<hr>' : i.head ? `<div class="h">${esc(i.head)}</div>` : `<a href="#" data-id="${i.id}" class="${i.bold ? 'b' : ''} ${i.disabled ? 'dis' : ''}">${esc(i.label)}</a>`).join('');
+    m.hidden = false; const r = m.getBoundingClientRect();
+    m.style.left = Math.min(x, innerWidth - r.width - 4) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 4) + 'px';
+    m.onclick = (e) => { e.preventDefault(); const a = e.target.closest('a[data-id]'); if (!a || a.classList.contains('dis')) return; closeCtx(); mapAction(keys, a.dataset.id); };
+  }
+  addEventListener('pointerdown', (e) => { if (!e.target.closest('#ctx')) closeCtx(); });
+  async function gizmoEnd(pcs) {
+    if (!pcs.length) return null;
+    return (await fetch('/api/gizmo/end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pcs }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+  }
+  const endMsg = (r, pcs) => !r ? '' : !r.ok ? `Gizmo: couldn't end the session (${r.error})` : r.waiting ? 'Gizmo window: check it and finish the last step there.' : r.unconfirmed && r.unconfirmed.length ? `Gizmo: PC ${r.unconfirmed.join(', ')} still shows busy, check the Gizmo window.` : `Session ended in Gizmo on PC ${pcs.join(', ')}.`;
+  // live screen seat quick switches: look like the Bookings page, names, times
+  function syncLs() { const d = app.display || {}, t = d.timers || {}, se = d.seat || {};
+    const m = { look: se.look === 'bookings', names: !!t.names, times: t.gizmo !== false };
+    document.querySelectorAll('[data-ls]').forEach((el) => { el.checked = m[el.dataset.ls]; }); }
+  document.addEventListener('change', (e) => {
+    const k = e.target.dataset && e.target.dataset.ls; if (!k) return;
+    const d = JSON.parse(JSON.stringify(app.display || {})); d.seat = { ...(d.seat || {}) }; d.timers = { ...(d.timers || {}) };
+    if (k === 'look') { d.seat.look = e.target.checked ? 'bookings' : 'icons'; if (e.target.checked) d.mode = 'grid'; }
+    if (k === 'names') d.timers.names = e.target.checked;
+    if (k === 'times') { d.timers.gizmo = e.target.checked; d.timers.app = e.target.checked ? (d.timers.app ?? false) : false; }
+    app.saveDisplay(d);
+  });
+  function mapAction(keys, id) {
+    const infos = keys.map((k) => SeatMap.info(app, k)), booked = infos.filter((x) => x.state === 'booked');
+    if (id === 'book') return bookDialog(infos.filter((x) => x.state !== 'down' && x.state !== 'booked'));
+    if (id.startsWith('ext:')) { booked.forEach((x) => app.extend(x.key, +id.slice(4))); return; }
+    if (id === 'rename') return msgbox('Change name', `Name for ${esc(booked[0].label)}:<br><br><input type="text" id="rnName" style="width:240px" value="${esc(booked[0].booking.name || '')}">`, 'info',
+      [['OK', () => { app.state.bookings[booked[0].key].name = $('#rnName').value.trim(); app.after(); }], ['Cancel', null]]);
+    if (id === 'gzend') {
+      const pcs = infos.filter((x) => x.pc != null && (x.state === 'gizmo' || x.state === 'booked')).map((x) => x.pc);
+      return msgbox('End session in Gizmo', `End the Gizmo session on PC ${esc(pcs.join(', '))} now?`, 'warn', [['Yes', async () => {
+        infos.filter((x) => x.state === 'booked').forEach((x) => app.endBooking(x.key));
+        const r = await gizmoEnd(pcs); msgbox('Gizmo', esc(endMsg(r, pcs)), r && r.ok ? 'info' : 'warn'); }], ['No', null]]);
+    }
+    if (id === 'end' && app.pageEnd && booked.some((x) => x.pc != null)) {
+      const pcs = booked.filter((x) => x.pc != null).map((x) => x.pc);
+      return msgbox('End booking', `${booked.length > 1 ? `End ${booked.length} bookings now?` : `End the booking on ${esc(booked[0].label)} now?`}<br>This also ends the session in Gizmo.`, 'warn', [['Yes', async () => {
+        booked.forEach((x) => app.endBooking(x.key)); const r = await gizmoEnd(pcs); msgbox('Gizmo', esc(endMsg(r, pcs)), r && r.ok ? 'info' : 'warn'); }], ['No', null]]);
+    }
+    if (id === 'end') return msgbox('End booking', booked.length > 1 ? `End ${booked.length} bookings now?` : `End the booking on ${esc(booked[0].label)} now?`, 'warn', [['Yes', () => booked.forEach((x) => app.endBooking(x.key))], ['No', null]]);
+    if (id === 'details') renderMap(app);
+    if (id === 'reserve') return reserveDialog(infos.filter((x) => x.state !== 'down' && !x.reservation));
+    if (id.startsWith('checkin:')) { const r = app.reservations().find((x) => x.id === id.slice(8)); if (r) bookDialog(r.keys.map((k) => SeatMap.info(app, k)).filter((x) => x.state !== 'down'), { name: r.name, game: r.game, resId: r.id }); return; }
+    if (id.startsWith('unreserve:')) { const r = app.reservations().find((x) => x.id === id.slice(10)); if (r) msgbox('Cancel reservation', `Cancel the reservation${r.name ? ' for ' + esc(r.name) : ''}?`, 'warn', [['Yes', () => app.cancelReservation(r.id)], ['No', null]]); return; }
+  }
+  // ---- reservations list
+  let rvSelId = null;
+  const seatLbl = (k) => { const b = (app._bkIndex || {})[k]; return b ? b.label : k.replace(/^pc:/, 'PC '); };
+  function renderRv() {
+    const lv = $('#rvLv'); if (!lv) return; const now = Date.now(), list = app.reservations();
+    lv.innerHTML = list.length ? `<table><thead><tr><th>Name</th><th>Game</th><th>Seats</th></tr></thead><tbody>${list.map((r) =>
+      `<tr data-rid="${r.id}" class="${r.id === rvSelId ? 'sel' : ''}" title="Reserved ${r.created ? clock(r.created) : ''}"><td>${esc(r.name || '-')}</td><td>${esc(r.game || '-')}</td><td>${esc(r.keys.map(seatLbl).join(', '))}</td></tr>`).join('')}</tbody></table>`
+      : '<p style="margin:6px">No reservations.</p>';
+  }
+  $('#rvLv').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-rid]'); if (!tr) return; rvSelId = tr.dataset.rid; const r = app.reservations().find((x) => x.id === rvSelId); if (r) { mapSel.clear(); r.keys.forEach((k) => mapSel.add(k)); } renderMap(app); });
+  $('#rvLv').addEventListener('dblclick', (e) => { const tr = e.target.closest('tr[data-rid]'); if (!tr) return; const r = app.reservations().find((x) => x.id === tr.dataset.rid); if (r) reserveDialog(r.keys.map((k) => SeatMap.info(app, k)), r); });
+  function reserveDialog(seats, existing) {
+    if (!seats.length) return msgbox('Reserve', 'Select free seats on the map first (click, Shift-click or drag a box).');
+    const res = app.view().result, rowIds = new Set(seats.map((x) => x.row && x.row.id).filter(Boolean));
+    const games = [...new Set([...res.available.filter((g) => g.entries.some((e) => rowIds.has(e.rowId) && e.live)).map((g) => g.name), ...res.available.map((g) => g.name)])];
+    msgbox(existing ? 'Edit reservation' : 'Reserve', `
+      <div style="display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:center;min-width:300px">
+        <span>Seats:</span><span>${esc(seats.map((x) => x.label).join(', '))}</span>
+        <label for="rdName">Name:</label><input type="text" id="rdName" value="${esc(existing ? existing.name : '')}">
+        <label for="rdGame">Game:</label><input type="text" id="rdGame" list="rdGames" value="${esc(existing ? existing.game || '' : '')}"><datalist id="rdGames">${games.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      </div>`, 'info', [[existing ? 'Save' : 'Reserve', () => {
+        const info = { name: $('#rdName').value.trim(), game: $('#rdGame').value.trim() };
+        if (existing) app.updateReservation(existing.id, { ...info, keys: seats.map((x) => x.key) }); else app.reserve(seats.map((x) => x.key), info);
+      }], ['Cancel', null]]);
+    setTimeout(() => $('#rdName').focus(), 0);
+  }
+  function bookDialog(seats, ctx) {
+    if (!seats.length) return;
+    const canSell = sellOn && seats.some((x) => x.gizmo), gz = seats.filter((x) => x.state === 'gizmo');
+    msgbox((ctx && ctx.resId ? 'Check in - ' : '') + (seats.length === 1 ? `Book ${seats[0].label}` : `Book ${seats.length} seats`), `
+      <div style="display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;min-width:300px">
+        <span>Seats:</span><span>${esc(seats.map((x) => x.label).join(', '))}</span>
+        <label for="bdMin">Time:</label><span><select id="bdMin">${[15, 30, 45, 60, 90, 120, 180, 240].map((m) => `<option value="${m}" ${m === 60 ? 'selected' : ''}>${minLabel(m)}</option>`).join('')}</select>
+          &nbsp;or <input type="text" id="bdCustom" style="width:44px"> min</span>
+        <label for="bdName">Name:</label><input type="text" id="bdName" value="${esc(ctx && ctx.name ? ctx.name : '')}">
+        ${ctx && ctx.game ? `<span>Game:</span><span>${esc(ctx.game)}</span>` : ''}
+        ${canSell ? '<span></span><label class="chk"><input type="checkbox" id="bdSell" checked><span>Sell the time in Gizmo too</span></label>' : ''}
+      </div>${gz.length ? `<p style="margin:8px 0 0">${esc(gz.map((x) => x.label).join(', '))} already ${gz.length > 1 ? 'have' : 'has'} a Gizmo session.</p>` : ''}`, 'info',
+      [['Book', async () => {
+        const m = Math.round(+$('#bdCustom').value) > 0 ? Math.round(+$('#bdCustom').value) : +$('#bdMin').value, name = $('#bdName').value.trim(), sell = canSell && $('#bdSell').checked;
+        const failed = [];
+        let batch = null; // selling through the Gizmo page: one sale for all the PCs together
+        if (sell && pageSell) {
+          const pcs = seats.filter((x) => x.pc != null).map((x) => x.pc);
+          if (pcs.length) batch = await (await fetch('/api/gizmo/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pcs, minutes: m, username: name }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+          if (batch && !batch.ok) failed.push(`PC ${pcs.join(', ')}: ${batch.error || 'refused'}`);
+        }
+        for (const x of seats) {
+          let sold = false;
+          if (batch && x.pc != null) sold = !!batch.ok;
+          else if (sell && !pageSell && x.pc != null) {
+            const r = await (await fetch('/api/gizmo/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pc: x.pc, minutes: m, username: name }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+            if (r.ok) sold = true; else { failed.push(`${x.label}: ${r.error || 'refused'}`); }
+          }
+          app.book(x.key, m, { name, sold, note: ctx && ctx.game ? `Playing ${ctx.game}` : '' });
+        }
+        if (ctx && ctx.resId) app.cancelReservation(ctx.resId);
+        if (failed.length) msgbox('Gizmo', `Booked in the app, but Gizmo didn't take the sale for:<ul>${failed.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`, 'warn');
+      }], ['Cancel', null]]);
+    setTimeout(() => $('#bdName').focus(), 0);
+  }
+  SeatMap.bind($('#bkMap'), mapSel, { onSelect: () => renderMap(app), onMenu: openCtx });
+  $('#bkInfo').addEventListener('click', (e) => { const b = e.target.closest('[data-act3]'); if (b) mapAction([...mapSel], b.dataset.act3); });
+  $$('input[name=bkview]').forEach((r) => (r.onchange = () => {
+    bkView = r.value; $('#bkMapWrap').style.display = bkView === 'map' ? '' : 'none'; $('#bkListWrap').style.display = bkView === 'list' ? 'flex' : 'none';
+    render(app);
+  }));
+
+  // ---- Settings
+  let settingsBuilt = false;
+  function readEditor() {
+    return { rows: $$('.rowedit:not(.secedit)').map((el) => ({
+      id: el.dataset.id, name: $('[data-f=name]', el).value.trim() || el.dataset.id,
+      tag: $('[data-f=tag]', el).value.trim(), range: $('[data-f=range]', el).value.trim(),
+      games: GP.parseGameLines($('[data-f=games]', el).value),
+    })), sections: $$('.secedit').map((el) => ({ id: el.dataset.id, name: $('[data-f=name]', el).value.trim() || 'Section',
+      games: $('[data-f=games]', el).value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) })) };
+  }
+  const secBox = (x) => `
+      <fieldset class="groove rowedit secedit" data-id="${esc(x.id)}"><legend>Section</legend>
+        <input type="text" data-f="name" value="${esc(x.name)}" aria-label="Section heading" style="grid-column:1 / 3">
+        <button data-delsec style="min-width:0">Remove</button>
+        <textarea data-f="games" spellcheck="false" aria-label="Games in section">${esc(x.games.join('\n'))}</textarea>
+      </fieldset>`;
+  let fm = null;
+  async function buildSettings(app) {
+    settingsBuilt = true;
+    $('#roweds').innerHTML = app.layout.rows.map((r) => `
+      <fieldset class="groove rowedit" data-id="${r.id}"><legend>${esc(r.name)}</legend>
+        <input type="text" data-f="name" value="${esc(r.name)}" aria-label="Row name">
+        <input type="text" data-f="tag" value="${esc(r.tag)}" placeholder="Tag" aria-label="Tag e.g. 18+">
+        <input type="text" data-f="range" value="${esc(r.range)}" placeholder="PCs e.g. 57-76" aria-label="PC numbers">
+        <textarea data-f="games" spellcheck="false" aria-label="Games">${esc(GP.gameLines(r.games))}</textarea>
+      </fieldset>`).join('');
+    $('#secEds').innerHTML = GP.normaliseLayout(app.layout).sections.map(secBox).join('');
+
+    const s = await GP.Store.getSettings();
+    if (!s) { $('#gzform').innerHTML = `<p style="margin:0">Gizmo needs the GizSmart app running. Open it from its .exe, or run <b>run-test.bat</b>, then open <b>http://localhost:4848/v1</b>.</p>`; return; }
+    const z = s.gizmo;
+    $('#gzform').innerHTML = `
+      <div class="form">
+        <span></span><label class="chk"><input type="checkbox" id="gzOn" ${z.enabled ? 'checked' : ''}><span>Use Gizmo to detect PCs that are down</span></label>
+        <label for="gzDocs">Command list:</label><span style="display:flex;gap:6px"><input type="text" id="gzDocs" value="${esc(z.docsUrl || '')}" placeholder="http://gizmo.local/doc/" style="flex:1"><button id="gzRead" style="min-width:0">Read</button></span>
+        <span></span><span id="gzSuggest">Paste Gizmo's API documentation address and press Read.</span>
+        <label for="gzUrl">Web API address:</label><input type="text" id="gzUrl" value="${esc(z.baseUrl)}">
+        <label for="gzUser">Operator user:</label><input type="text" id="gzUser" value="${esc(z.username)}">
+        <label for="gzPass">Password:</label><input type="password" id="gzPass" placeholder="${z.hasPassword ? '(saved - leave blank to keep)' : ''}">
+        <label for="gzPath">Hosts command:</label><input type="text" id="gzPath" value="${esc(z.hostsPath)}">
+        <label for="gzTok">Token command:</label><input type="text" id="gzTok" value="${esc(z.tokenPath || '')}" placeholder="blank = username/password">
+        <label for="gzPoll">Check every (secs):</label><input type="text" id="gzPoll" value="${z.pollSeconds}" style="width:60px">
+      </div>
+      <fieldset class="groove" style="margin-top:10px"><legend>Sell time through Gizmo (optional)</legend>
+        <p style="margin:0 0 8px">Booking in this app works without this. Selling also puts the time onto the PC in Gizmo. 1. Find the command. 2. Check it with Preview. 3. Tick "Sell in Gizmo when booking" and Save.</p>
+        <div class="btnrow" style="margin-bottom:6px"><button id="slFind">Find Commands</button><span id="slFindRes"></span></div>
+        <div class="lv sunken" id="slList" style="display:none;max-height:180px;min-height:60px;margin-bottom:8px"></div>
+        <div class="form">
+          <span></span><label class="chk"><input type="checkbox" id="slOn" ${z.sell && z.sell.enabled ? 'checked' : ''}><span>Sell in Gizmo when booking</span></label>
+          <label for="slMethod">Method:</label><select id="slMethod">${['POST', 'PUT', 'GET'].map((m) => `<option ${z.sell && z.sell.method === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+          <label for="slPath">Command path:</label><input type="text" id="slPath" value="${esc(z.sell ? z.sell.path : '')}">
+          <label for="slBody">Body (JSON):</label><textarea id="slBody" style="height:56px">${esc(z.sell ? z.sell.body : '')}</textarea>
+          <label for="slProd">Time product ID:</label><input type="text" id="slProd" value="${esc(z.sell ? z.sell.productId : '')}">
+        </div>
+        <p style="margin:6px 0 0">Fill-ins: {pc} {hostId} {hostName} {minutes} {seconds} {username} {productId}.</p>
+        <div class="btnrow" style="margin-top:6px"><label>Preview with PC:&nbsp;<input type="text" id="slTestPc" style="width:50px"></label><button id="slPreview">Preview Request</button><span>Nothing is charged.</span></div>
+        <pre class="raw sunken" id="slOut" hidden></pre>
+      </fieldset>
+      <div class="btnrow" style="margin:10px 0 6px"><button id="gzSave">Save &amp; Connect</button><button id="gzRaw">Show raw host</button><span id="gzRes"></span></div>
+      <pre class="raw sunken" id="gzOut" hidden></pre>`;
+    $('#gzSave').onclick = async () => {
+      $('#gzRes').textContent = 'Connecting...';
+      const r = await GP.Store.putSettings({ gizmo: {
+        enabled: $('#gzOn').checked, baseUrl: $('#gzUrl').value.trim(), username: $('#gzUser').value.trim(), password: $('#gzPass').value,
+        hostsPath: $('#gzPath').value.trim(), pollSeconds: +$('#gzPoll').value || 20,
+        docsUrl: $('#gzDocs').value.trim(), tokenPath: $('#gzTok').value.trim(),
+        sell: { enabled: $('#slOn').checked, method: $('#slMethod').value, path: $('#slPath').value.trim(), body: $('#slBody').value.trim(), productId: $('#slProd').value.trim() } } });
+      sellOn = pageSell || (r.enabled && $('#slOn').checked && !!$('#slPath').value.trim()); renderBk(app);
+      $('#gzPass').value = ''; GP.Store.getSettings().then((st) => { if (st && st.gizmo) $('#gzTok').value = st.gizmo.tokenPath || ''; });
+      $('#gzRes').textContent = !r.enabled ? 'Saved. Gizmo is off.' : r.ok ? `Connected: ${r.count} PCs, ${r.inUse} in use, ${r.timed} with time left, ${r.down} down.` : '';
+      if (r.enabled && !r.ok) msgbox('Gizmo', esc(r.error), 'error');
+      app.poll(); if (r.ok && fm) fm.load();
+    };
+    GizmoWeb.mount($('#gwBox'), { onSaved: () => { app.poll(true); refreshSell(); } });
+    fm = FieldMap.mount($('#fmBox'), { statusPath: z.statusPath || '', onSaved: () => app.poll(true) });
+    if (z.enabled) fm.load();
+    let found = [];
+    async function runDiscover() {
+      $('#slFindRes').textContent = 'Looking...'; $('#gzSuggest').textContent = 'Reading the command list...';
+      const r = await (await fetch('/api/gizmo/discover', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ docsUrl: $('#gzDocs').value.trim(), baseUrl: $('#gzUrl').value.trim(), username: $('#gzUser').value.trim(), password: $('#gzPass').value }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+      if (!r.ok) { $('#gzSuggest').textContent = r.error; $('#slFindRes').textContent = r.error; return; }
+      const notes = [`Read ${r.total} commands.`];
+      if (r.base && $('#gzUrl').value.trim().replace(/\/+$/, '') !== r.base) { $('#gzUrl').value = r.base; notes.push(`Address set to ${r.base}.`); }
+      if (r.hosts && r.hosts.length) { $('#gzPath').value = r.hosts[0]; notes.push(`Hosts command set to ${r.hosts[0]}.`); }
+      if (r.token && r.token.length && !$('#gzTok').value.trim()) notes.push(`Login token command found (${r.token[0].path}); used automatically if needed.`);
+      notes.push('Press Save & Connect.');
+      $('#gzSuggest').textContent = notes.join(' ');
+      if (fm && r.status) fm.setStatusCandidates(r.status);
+      found = r.endpoints && r.endpoints.length ? r.endpoints : r.all || [];
+      $('#slFindRes').textContent = `Found ${r.total} commands. Double-click one to use it.`;
+      $('#slList').style.display = found.length ? '' : 'none';
+      $('#slList').innerHTML = `<table><thead><tr><th>Method</th><th>Command</th><th>Description</th></tr></thead><tbody>${found.map((e, i) => `<tr data-i="${i}"><td>${esc(e.method)}</td><td>${esc(e.path)}</td><td>${esc(e.summary || e.tag || '')}</td></tr>`).join('')}</tbody></table>`;
+    }
+    $('#gzRead').onclick = runDiscover; $('#slFind').onclick = runDiscover;
+    $('#slList').addEventListener('dblclick', (e) => {
+      const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+      const t = GP.sellTemplate(found[+tr.dataset.i]);
+      $('#slMethod').value = t.method === 'PUT' ? 'PUT' : t.method === 'GET' ? 'GET' : 'POST'; $('#slPath').value = t.path; $('#slBody').value = t.body;
+      if (t.unknown.length) msgbox('Sell command', `Filled in. Check these fields by hand: ${esc(t.unknown.join(', '))}`, 'warn');
+      $('#slPreview').click();
+    });
+    $('#slPreview').onclick = async () => {
+      const pc = $('#slTestPc').value.trim() || (app.bookables().find((x) => x.pc != null) || {}).pc || 1;
+      const r = await (await fetch('/api/gizmo/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dryRun: true, pc: +pc, minutes: 60, username: 'Test',
+        sell: { method: $('#slMethod').value, path: $('#slPath').value.trim(), body: $('#slBody').value.trim(), productId: $('#slProd').value.trim() } }) })).json();
+      $('#slOut').hidden = false; $('#slOut').textContent = r.ok ? `${r.method} ${r.url}\n${r.body || '(no body)'}${r.jsonOk === false ? '\n\nThe body is not valid JSON.' : ''}` : r.error;
+    };
+    $('#gzRaw').onclick = async () => {
+      const r = await (await fetch('/api/gizmo/raw')).json();
+      $('#gzOut').hidden = false; $('#gzOut').textContent = r.ok ? `${r.total} hosts. First two as Gizmo sends them:\n\n` + JSON.stringify(r.sample, null, 2) : r.error;
+    };
+  }
+
+  function issuesHtml(issues) {
+    return `<ul>${issues.map((i) => `<li>${esc(i.msg)}</li>`).join('')}</ul>`;
+  }
+
+  // ---- Wiring
+  const app = GP.createApp(render);
+  const go = (tab) => {
+    current = tab;
+    $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab));
+    $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
+    if (tab === 'settings' && !settingsBuilt) buildSettings(app);
+    if (tab === 'output') { refreshMons(); fitPreview(); }
+    if (tab === 'bookings') renderMap(app);
+  };
+  $$('.tab').forEach((t) => { t.onclick = () => go(t.dataset.tab); t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') go(t.dataset.tab); }; });
+
+  const actions = {
+    all: () => app.setAll(true), none: () => app.setAll(false), rowson: () => app.allRowsOn(),
+    refresh: () => app.poll(true),
+    v2: () => (window.desktop && window.desktop.setUI ? window.desktop.setUI('v2') : (location.href = 'v2.html')),
+    design: () => (window.desktop ? window.desktop.editOutput() : window.open('output.html?edit=1', '_blank')),
+    output: async () => {
+      const D = window.desktop;
+      if (!D) return msgbox('Output', 'Sending to a monitor works in the desktop app. In a browser, open <b>output.html</b> on that screen and press F11.');
+      const [mons, st] = await Promise.all([D.displays(), D.outputStatus()]);
+      const btns = mons.map((m, i) => [`Monitor ${i + 1}${m.primary ? ' (main)' : ''}`, () => D.openOutput(m.id)]);
+      if (st.open) btns.push(['Stop output', () => D.closeOutput()]);
+      btns.push(['Cancel', null]);
+      msgbox('Output to monitor', `Pick the monitor for the live rows and games list.${st.open ? '<br><br>Output is <b>live</b> now.' : ''}<br><br>${mons.map((m, i) => `Monitor ${i + 1}: ${m.bounds.width} x ${m.bounds.height}`).join('<br>')}`, 'info', btns);
+    },
+    copy: async () => {
+      const t = app.availableText();
+      try { await navigator.clipboard.writeText(t); msgbox('Copy List', `Copied ${t.split('\n').filter(Boolean).length} games to the clipboard.`); }
+      catch { msgbox('Copy List', `<textarea style="width:340px;height:200px">${esc(t)}</textarea>`); }
+    },
+    updates: () => window.__upd && window.__upd.open(),
+    about: () => msgbox('About GizSmart', `<b>AB Live GizSmart</b><br>Version ${window.APP_VER||''} (98 Edition)<br><br>Rows switched off, or with every PC down in Gizmo, take their games off the list. Games on more than one row stay on until all their rows are gone.`),
+    check: () => {
+      const iss = GP.validate(readEditor()).filter((i) => i.level !== 'info');
+      if (!iss.length) return msgbox('Error Check', 'No problems found. Click Apply to use this layout.');
+      const e = iss.some((i) => i.level === 'error');
+      msgbox('Error Check', `${e ? 'These need fixing before Apply:' : 'Warnings (you can still Apply):'}${issuesHtml(iss)}`, e ? 'error' : 'warn');
+    },
+    apply: () => {
+      const r = app.saveLayout(readEditor());
+      if (!r.saved) {
+        const e = r.issues.filter((i) => i.level === 'error');
+        return msgbox('GizSmart', `The layout wasn't applied because of ${e.length} error(s):${issuesHtml(e)}`, 'error',
+          [['OK', null], ['Apply anyway', () => { app.saveLayout(readEditor(), true); settingsBuilt = false; buildSettings(app); }]]);
+      }
+      settingsBuilt = false; buildSettings(app);
+      msgbox('GizSmart', 'Layout applied.');
+    },
+    golive: async () => { if (!window.desktop) return msgbox('Output', 'Sending to a monitor works in the desktop app. In a browser, open <b>output.html?locked=1</b> on that screen and press F11.'); await window.desktop.openOutput(selMon); refreshMons(); },
+    stoplive: async () => { if (window.desktop) { await window.desktop.closeOutput(); refreshMons(); } },
+    logopick: () => $('#appLogoFile').click(),
+    logoclear: async () => { await fetch('/api/applogo', { method: 'DELETE' }); msgbox('App logo', 'Logo removed.'); },
+    rvadd: () => reserveDialog([...mapSel].map((k) => SeatMap.info(app, k)).filter((x) => x.state !== 'down' && !x.reservation)),
+    rvcheckin: () => { if (!rvSelId) return msgbox('Reservations', 'Click a reservation in the list first.'); mapAction([], 'checkin:' + rvSelId); rvSelId = null; },
+    rvcancel: () => { if (!rvSelId) return msgbox('Reservations', 'Click a reservation in the list first.'); mapAction([], 'unreserve:' + rvSelId); },
+    bkbook: () => bookSelected(),
+    bkext15: () => [...bkSel].forEach((k) => app.extend(k, 15)),
+    bkext30: () => [...bkSel].forEach((k) => app.extend(k, 30)),
+    bkend: () => { if (!bkSel.size) return; msgbox('Bookings', `End ${bkSel.size} booking(s) now?`, 'warn', [['Yes', () => [...bkSel].forEach((k) => app.endBooking(k))], ['No', null]]); },
+    addsec: () => { $('#secEds').insertAdjacentHTML('beforeend', secBox({ id: 's' + Date.now(), name: 'New Section', games: [] })); },
+    reset: () => msgbox('Restore defaults', 'Put every row and game back to the original sheet? PC numbers you typed will be cleared.', 'warn',
+      [['Yes', () => { app.resetLayout(); settingsBuilt = false; buildSettings(app); }], ['No', null]]),
+  };
+
+  document.addEventListener('click', (e) => {
+    const m = e.target.closest('.menubar > div');
+    $$('.menubar > div').forEach((d) => d !== m && d.classList.remove('open'));
+    if (m && e.target.closest('.m')) m.classList.toggle('open');
+    const a = e.target.closest('[data-act]'); if (a) { m && m.classList.remove('open'); e.preventDefault(); actions[a.dataset.act] && actions[a.dataset.act](); }
+    const g = e.target.closest('[data-go]'); if (g) { m && m.classList.remove('open'); e.preventDefault(); go(g.dataset.go); }
+  });
+  document.addEventListener('click', (e) => { const d = e.target.closest('[data-delsec]'); if (d) { e.preventDefault(); d.closest('.secedit').remove(); } });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.row) app.toggleRow(t.dataset.row, !t.checked);
+    if (t.dataset.game) app.toggleGame(t.dataset.game, !t.checked);
+  });
+
+  // title-bar buttons drive the real window in the desktop app
+  const W = window.desktop;
+  $('#tbMin').onclick = () => W && W.minimize && W.minimize();
+  $('#tbMax').onclick = () => (W && W.toggleFullscreen ? W.toggleFullscreen() : (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()));
+  $('#tbClose').onclick = () => msgbox('Close GizSmart', 'Close the app? The output screen closes too.', 'warn', [['Yes', () => window.close()], ['No', null]]);
+  const tick = () => ($('#clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+  tick(); setInterval(tick, 15000);
+  app.init();
+  function refreshSell() {
+    GP.Store.getSettings().then((st) => { if (!st || !st.gizmo) return; const z = st.gizmo;
+      pageSell = !!(z.web && z.web.sellOn && window.desktop && window.desktop.gw);
+      app.pageEnd = !!(z.web && z.web.endOn && window.desktop && window.desktop.gw);
+      sellOn = pageSell || !!(z.enabled && z.sell && z.sell.enabled && z.sell.path); renderBk(app); });
+  }
+  refreshSell();
+})();
+</script>
+<script>fetch('/api/version').then(r=>r.json()).then(j=>{window.APP_VER=j.version}).catch(()=>{})</script>
+<script src="updates.js"></script>
+<script>window.__upd = Updates.mount({ theme: 'v1' });</script>
+</body>
+</html>

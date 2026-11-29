@@ -1,0 +1,67 @@
+{
+  "name": "ablive-gizsmart",
+  "productName": "AB Live GizSmart",
+  "version": "1.9.0",
+  "description": "Game availability, seat map output and bookings for Gizmo venues",
+  "author": "AB LIVE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.js",
+    "test": "node test/check.js",
+    "dist": "electron-builder --win nsis portable --publish never",
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "rcedit": "^4.0.1"
+  },
+  "build": {
+    "appId": "live.ab.gizsmart",
+    "productName": "AB Live GizSmart",
+    "files": [
+      "main.js",
+      "preload.js",
+      "server.js",
+      "updater.js",
+      "gizmo-agent.js",
+      "gizmoweb-driver.js",
+      "public/**",
+      "build/icon.png",
+      "build/icon.ico"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "AB Live GizSmart",
+      "artifactName": "AB-Live-GizSmart-${version}-win-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "AB-Live-GizSmart-${version}-win-portable.${ext}"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "npmRebuild": false,
+    "afterPack": "./build/afterPack.js",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "TheTex141",
+        "repo": "ABLive-GizSmart"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  }
+}

@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB Live GizSmart</title>
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg:#07080c; --panel:rgba(10,12,18,.72); --panel2:rgba(255,255,255,.06); --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.2);
+    --grad1:#0b0f1a; --grad2:#2a0d16;
+    --ink:#eef1f7; --mute:#8b94a8; --faint:#5b647a;
+    --accent:#ff4655; --accent-ink:#fff; --ok:#2ee59d; --warn:#ffb547; --bad:#ff4655; --info:#5aa9ff;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--ink); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; display:flex; flex-direction:column; overflow:hidden; }
+  .cond { font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* top bar */
+  .top { display:flex; align-items:center; gap:18px; padding:0 18px; height:56px; background:#0c0e14; border-bottom:1px solid var(--line); flex:none; }
+  .logo { display:flex; align-items:center; gap:10px; }
+  .logo .mark[hidden], .logo img[hidden] { display:none !important; }
+  .logo img { height:34px; max-width:120px; object-fit:contain; }
+  .logo .mark { width:30px; height:30px; background:var(--accent); display:grid; place-items:center; font-weight:800; font-size:13px; letter-spacing:-.02em;
+                clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%); }
+  .logo b { font-family:"Bahnschrift","Segoe UI",sans-serif; font-size:17px; letter-spacing:.08em; text-transform:uppercase; }
+  .logo span { color:var(--mute); font-size:11px; letter-spacing:.2em; text-transform:uppercase; display:block; margin-top:-2px; }
+  nav { display:flex; gap:2px; margin-left:10px; height:100%; }
+  nav button { background:none; border:none; padding:0 14px; height:100%; color:var(--mute); font-family:"Bahnschrift","Segoe UI",sans-serif; font-size:13px;
+               letter-spacing:.14em; text-transform:uppercase; border-bottom:2px solid transparent; position:relative; }
+  nav button:hover { color:var(--ink); }
+  nav button.on { color:var(--ink); border-bottom-color:var(--accent); }
+  nav .badge { position:absolute; top:11px; right:2px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--warn); color:#1a1000; font:700 10px/16px "Segoe UI"; letter-spacing:0; }
+  nav .badge.err { background:var(--bad); color:#fff; }
+  nav .badge.info { background:var(--seat-use, #f5a623); color:#1a1000; }
+  /* bookings */
+  .bkmapwrap[hidden], .seg[hidden], .bkgrid[hidden] { display:none !important; }
+  .bkmapwrap { display:grid; grid-template-columns: 1fr 330px; gap:14px; height:calc(100vh - 205px); min-height:440px; }
+  #bkMap { position:relative; min-height:0; --sm-bg:#141820; }
+  .bkside { display:flex; flex-direction:column; gap:14px; min-height:0; }
+  .bkpanel { display:flex; flex-direction:column; min-height:0; flex:1 1 55%; overflow:hidden; }
+  .bkpanel.bkres { flex-basis:45%; }
+  .bkpanel .rh { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); cursor:pointer; user-select:none; flex:none; }
+  .bkpanel .rh .spacer { flex:1; } .bkpanel .rh .ghost { padding:5px 10px; }
+  .bkpanel .fold { background:none; border:1px solid var(--line); color:var(--ink); width:28px; height:26px; border-radius:6px; cursor:pointer; font:600 16px/1 "Segoe UI",sans-serif; padding:0; }
+  .bkpanel .fold:hover { border-color:var(--accent); }
+  .bkpanel.shut { flex:0 0 auto; } .bkpanel.shut > :not(.rh) { display:none !important; } .bkpanel.shut .rh { border-bottom:none; }
+  .bkinfo { padding:16px; overflow:auto; display:flex; flex-direction:column; gap:12px; flex:1; min-height:0; }
+  #bkSideBtn[hidden] { display:none; } #bkSideBtn { margin-right:8px; }
+  .bkmapwrap.noside { grid-template-columns: 1fr; } .bkmapwrap.noside .bkside { display:none; }
+  #rvCount { font-size:12px; color:var(--mute); }
+  #rvList { overflow:auto; flex:1; min-height:0; }
+  .rv { padding:10px 14px; border-bottom:1px solid var(--line); display:grid; grid-template-columns: 58px 1fr; gap:2px 10px; cursor:pointer; }
+  .rv:hover { background:rgba(255,255,255,.04); } .rv.sel { background:rgba(108,92,231,.18); }
+  .rv .t { grid-row: span 3; text-align:center; font: 700 18px "Bahnschrift","Segoe UI",sans-serif; color:#b3a8ff; font-variant-numeric:tabular-nums; }
+  .rv .t small { display:block; font: 600 11px "Segoe UI",sans-serif; color:var(--mute); margin-top:2px; }
+  .rv.due .t { color:#ffb547; } .rv.late .t { color:var(--bad); }
+  .rv .who { font-weight:600; } .rv .seats { font-size:12px; color:var(--mute); } .rv .nt { font-size:12px; color:var(--mute); font-style:italic; }
+  .rv .ra { grid-column:2; display:flex; gap:6px; margin-top:6px; } .rv .ra .btn { padding:4px 9px; font-size:12px; }
+  .rv-empty { padding:14px; color:var(--faint); font-size:13px; }
+  .sellhead { grid-column:1/-1; border-top:1px solid var(--line); margin:10px 0 0; padding-top:14px; color:var(--ink); font: 600 12px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+  .sellhead small { color:var(--mute); letter-spacing:.06em; text-transform:none; font-weight:400; margin-left:6px; }
+  .sellnote { color:var(--mute); font-size:13px; line-height:1.5; }
+  .sl-list { max-height:260px; overflow:auto; border:1px solid var(--line); }
+  .sl-item { display:grid; grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, 1fr) auto; gap:10px; align-items:center; padding:6px 8px; border-bottom:1px solid var(--line); font-size:12px; }
+  .sl-item code { font: 12px Consolas, monospace; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sl-item .d { color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sl-item .m { font: 700 10px "Segoe UI",sans-serif; padding:2px 5px; text-align:center; background:rgba(255,255,255,.08); }
+  .sl-item .m.POST { background:rgba(46,229,157,.18); color:var(--ok); } .sl-item .m.PUT { background:rgba(255,181,71,.18); color:var(--warn); } .sl-item .m.GET { background:rgba(90,169,255,.16); color:var(--info); }
+  .sl-item .btn { padding:4px 10px; }
+  .pillst.resv { background:rgba(108,92,231,.25); color:#c9c1ff; }
+  .bkinfo h3 { margin:0; font: 600 20px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.03em; display:flex; align-items:baseline; gap:8px; }
+  .bkinfo h3 small { font: 400 12px "Segoe UI",sans-serif; color:var(--mute); }
+  .bkinfo .big { font: 700 34px "Bahnschrift","Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
+  .bkinfo .big.soon { color:var(--bad); }
+  .bkinfo dl { display:grid; grid-template-columns: 110px 1fr; gap:6px 10px; margin:0; font-size:13px; }
+  .bkinfo dt { color:var(--mute); } .bkinfo dd { margin:0; }
+  .bkinfo .acts { display:flex; gap:6px; flex-wrap:wrap; }
+  .bkinfo .legend { display:grid; gap:8px; font-size:13px; }
+  .bkinfo .legend i { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:8px; }
+  .bkinfo .stat { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .bkinfo .stat b { font-variant-numeric:tabular-nums; }
+  .bkinfo .selList { display:grid; gap:4px; font-size:13px; max-height:220px; overflow:auto; }
+  .pillst { display:inline-block; font-size:11px; padding:2px 8px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; }
+  .pillst.free { background:rgba(46,229,157,.15); color:var(--ok); } .pillst.booked { background:rgba(255,59,59,.6); color:#fff; }
+  .pillst.gizmo { background:rgba(255,59,59,.2); color:#ff6b6b; } .pillst.down { background:rgba(140,146,160,.15); color:#9aa0ad; }
+  .ctx { position:fixed; z-index:40; min-width:220px; padding:5px; background:#171b26; border:1px solid var(--line2); box-shadow:0 14px 40px rgba(0,0,0,.55); }
+  .ctx .h { padding:6px 10px 8px; font-size:12px; color:var(--mute); border-bottom:1px solid var(--line); margin-bottom:4px; }
+  .ctx button { display:block; width:100%; text-align:left; background:none; border:none; padding:8px 10px; font-size:13px; }
+  .ctx button:hover:not(:disabled), .ctx button:focus-visible { background:var(--panel2); outline:none; }
+  .ctx button.b { font-weight:700; } .ctx button.d { color:var(--bad); } .ctx button:disabled { color:var(--faint); cursor:default; }
+  .ctx hr { border:none; border-top:1px solid var(--line); margin:4px 0; }
+  .dlg-back { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.55); display:grid; place-items:center; }
+  .dlg-back[hidden] { display:none; }
+  .dlg { width:min(440px, 92vw); padding:20px; display:grid; gap:14px; border-top:3px solid var(--accent); }
+  .dlg h3 { margin:0; font: 600 20px "Bahnschrift","Segoe UI",sans-serif; }
+  .dlg-seats { color:var(--mute); font-size:13px; }
+  .dlg-mins { display:flex; flex-wrap:wrap; gap:6px; }
+  .dlg-mins button { background:var(--panel2); border:1px solid var(--line2); padding:7px 11px; font-size:13px; }
+  .dlg-mins button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .dlg-mins input { width:90px; background:#0b0d13; border:1px solid var(--line2); padding:7px 8px; }
+  .dlg-warn { color:#ffb547; font-size:12px; } .dlg-warn:empty { display:none; }
+  .dlg-btns { display:flex; justify-content:flex-end; gap:8px; }
+  @media (max-width: 1000px) { .bkmapwrap { grid-template-columns: 1fr; height:auto; } #bkMap { height:60vh; } }
+  .bkgrid { display:grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap:10px; }
+  .bk { padding:12px 14px; display:grid; gap:9px; border-left:3px solid var(--line2); }
+  .bk.free { border-left-color:var(--ok); } .bk.booked { border-left-color:#f5a623; } .bk.gz { border-left-color:var(--info); } .bk.down { border-left-color:var(--bad); opacity:.6; }
+  .bk .bkh { display:flex; align-items:baseline; gap:8px; }
+  .bk .bkh b { font-family:"Bahnschrift","Segoe UI",sans-serif; font-size:16px; letter-spacing:.03em; }
+  .bk .bkh small { color:var(--mute); font-size:12px; }
+  .bk .left { margin-left:auto; font: 700 18px "Bahnschrift","Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
+  .bk .left.soon { color:var(--bad); }
+  .bk .st { font-size:12px; color:var(--mute); }
+  .bk .ctl { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .bk .ctl select, .bk .ctl input { background:#0b0d13; border:1px solid var(--line2); padding:6px 8px; }
+  .bk .ctl input[type=text] { flex:1; min-width:90px; }
+  .bk .ctl .btn { padding:6px 10px; }
+  .chk { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); }
+  .spacer { flex:1; }
+  .pillstat { display:flex; align-items:center; gap:8px; padding:6px 12px; background:var(--panel); border:1px solid var(--line); font-size:12px; color:var(--mute); white-space:nowrap; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+  .dot.ok { background:var(--ok); box-shadow:0 0 10px var(--ok); } .dot.bad { background:var(--bad); box-shadow:0 0 10px var(--bad); }
+  .kpi { display:flex; align-items:baseline; gap:6px; font-family:"Bahnschrift","Segoe UI",sans-serif; }
+  .kpi b { font-size:24px; font-variant-numeric:tabular-nums; } .kpi span { color:var(--mute); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+  .ghost { background:none; border:1px solid var(--line2); padding:7px 12px; color:var(--mute); font-size:12px; letter-spacing:.06em; }
+  .ghost:hover { color:var(--ink); border-color:var(--mute); }
+  .btn { background:var(--panel2); border:1px solid var(--line2); padding:8px 14px; font-size:13px; }
+  .btn:hover { border-color:var(--mute); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .btn.primary:hover { filter:brightness(1.1); }
+  .btn:disabled { opacity:.4; cursor:default; }
+
+  main { flex:1; min-height:0; display:flex; }
+  .view { flex:1; min-height:0; overflow:auto; padding:18px; display:none; }
+  .view.on { display:block; }
+  h2 { margin:0; font-family:"Bahnschrift","Segoe UI",sans-serif; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--mute); font-weight:600; }
+  .sect-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .sect-head .spacer { flex:1; }
+  .card { background:var(--panel); border:1px solid var(--line); }
+
+  /* control view */
+  .control { display:grid; grid-template-columns: 330px 1fr 320px; gap:18px; min-height:100%; }
+  .rows { display:flex; flex-direction:column; gap:8px; }
+  .rowc { padding:12px 14px; border-left:3px solid var(--ok); display:grid; grid-template-columns: 1fr auto; gap:6px 10px; align-items:center; transition: border-color .2s, opacity .2s; }
+  .rowc.down { border-left-color:var(--bad); }
+  .rowc.part { border-left-color:var(--warn); }
+  .rowc .nm { font-family:"Bahnschrift","Segoe UI",sans-serif; font-size:16px; letter-spacing:.04em; text-transform:uppercase; display:flex; gap:8px; align-items:center; }
+  .tag { font-size:10px; padding:1px 6px; border:1px solid var(--accent); color:var(--accent); letter-spacing:.08em; font-family:"Bahnschrift","Segoe UI",sans-serif; }
+  .rowc .sub { grid-column:1 / -1; color:var(--mute); font-size:12px; }
+  .rowc .sub.bad { color:var(--bad); }
+  .pcs { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:3px; }
+  .pcs i { font-style:normal; font-size:10px; min-width:24px; text-align:center; padding:1px 3px; background:rgba(46,229,157,.12); color:var(--ok); font-variant-numeric:tabular-nums; }
+  .pcs i.d { background:rgba(255,70,85,.15); color:var(--bad); }
+
+  .sw { position:relative; width:44px; height:24px; flex:none; }
+  .sw input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; z-index:1; }
+  .sw span { position:absolute; inset:0; background:#2a3142; transition: background .15s; }
+  .sw span::after { content:''; position:absolute; left:3px; top:3px; width:18px; height:18px; background:#cfd5e2; transition: transform .15s; }
+  .sw input:checked + span { background:var(--ok); }
+  .sw input:checked + span::after { transform:translateX(20px); background:#04120b; }
+  .sw input:disabled + span { opacity:.4; }
+  .sw input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .search { flex:1; min-width:180px; background:var(--panel); border:1px solid var(--line); padding:9px 12px; outline:none; }
+  .search:focus { border-color:var(--line2); }
+  .seg { display:flex; border:1px solid var(--line2); }
+  .seg button { background:none; border:none; padding:7px 11px; color:var(--mute); font-size:12px; }
+  .seg button.on { background:var(--panel2); color:var(--ink); }
+  .games { display:grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap:8px; }
+  .game { display:flex; align-items:center; gap:10px; padding:11px 12px; background:var(--panel); border:1px solid var(--line); text-align:left; position:relative; transition: border-color .15s, background .15s, opacity .15s; }
+  .game:hover:not(:disabled) { border-color:var(--line2); }
+  .game .box { width:16px; height:16px; border:1px solid var(--line2); flex:none; display:grid; place-items:center; }
+  .game.on .box { background:var(--ok); border-color:var(--ok); }
+  .game.on .box::after { content:''; width:8px; height:4px; border:2px solid #04120b; border-top:none; border-right:none; transform:rotate(-45deg) translate(1px,-1px); }
+  .game .t { flex:1; min-width:0; }
+  .game .t b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .game .t small { display:block; color:var(--mute); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .game.part { border-color: rgba(255,181,71,.35); }
+  .game.part .t small { color:var(--warn); }
+  .game.off { opacity:.6; }
+  .game.gone { opacity:.32; cursor:not-allowed; }
+  .game.gone .t b { text-decoration:line-through; }
+  .game.gone .t small { color:var(--bad); }
+  .game .multi { font-size:10px; color:var(--info); border:1px solid rgba(90,169,255,.4); padding:0 5px; }
+
+  .side { display:flex; flex-direction:column; gap:18px; }
+  .issues { display:flex; flex-direction:column; }
+  .iss { display:flex; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); font-size:13px; }
+  .iss:last-child { border-bottom:none; }
+  .iss .ic { width:18px; height:18px; flex:none; display:grid; place-items:center; font:700 11px "Segoe UI"; margin-top:1px; }
+  .iss.error .ic { background:var(--bad); color:#fff; } .iss.warn .ic { background:var(--warn); color:#1a1000; } .iss.info .ic { background:rgba(90,169,255,.2); color:var(--info); }
+  .iss.info { color:var(--mute); }
+  .log { font: 12px/1.6 "Cascadia Mono", Consolas, monospace; color:var(--mute); padding:10px 12px; max-height:260px; overflow:auto; white-space:pre-wrap; }
+  .empty { color:var(--faint); padding:14px; font-size:13px; }
+
+  /* layout view */
+  .roweds { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
+  .rowed { padding:14px; display:grid; grid-template-columns: 1fr 80px; gap:8px; }
+  .rowed .full { grid-column:1 / -1; }
+  .field { display:flex; flex-direction:column; gap:4px; }
+  .field > span { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+  .in { background:#0b0d13; border:1px solid var(--line2); padding:8px 10px; outline:none; width:100%; }
+  .in:focus { border-color:var(--mute); }
+  textarea.in { min-height:170px; resize:vertical; font: 13px/1.55 "Cascadia Mono", Consolas, monospace; }
+  .note { color:var(--mute); font-size:13px; margin:0 0 14px; max-width:760px; }
+  .note b { color:var(--ink); font-weight:600; }
+  .resultbox { margin:14px 0 0; }
+
+  /* gizmo view */
+  .form { display:grid; grid-template-columns: 180px minmax(200px, 420px); gap:10px 14px; align-items:center; padding:18px; max-width:680px; }
+  .form label { color:var(--mute); font-size:13px; }
+  pre.raw { margin:14px 0 0; padding:14px; max-width:680px; max-height:300px; overflow:auto; font:12px/1.5 "Cascadia Mono", Consolas, monospace; color:var(--mute); background:var(--panel); border:1px solid var(--line); }
+
+  /* output view */
+  .outgrid { display:grid; grid-template-columns: 340px 1fr; gap:18px; }
+  .monitors { display:flex; flex-direction:column; gap:8px; padding:14px; }
+  .mon { display:flex; align-items:center; gap:12px; padding:12px; background:var(--panel2); border:1px solid var(--line2); text-align:left; }
+  .mon.sel { border-color:var(--accent); }
+  .mon svg { flex:none; }
+  .mon small { display:block; color:var(--mute); font-size:12px; }
+  .preview { position:relative; aspect-ratio:16/9; background:#000; border:1px solid var(--line); overflow:hidden; }
+  .preview iframe { position:absolute; left:0; top:0; width:1920px; height:1080px; border:0; transform-origin:0 0; pointer-events:none; }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--bad); font-weight:700; }
+  .live::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--bad); animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+
+  .toast { position:fixed; right:18px; bottom:18px; padding:12px 16px; background:var(--panel2); border:1px solid var(--line2); border-left:3px solid var(--accent); transform:translateY(150%); transition: transform .25s; max-width:420px; z-index:20; }
+  .toast.show { transform:none; }
+
+  @media (max-width: 1200px) { .control { grid-template-columns: 300px 1fr; } .control .side { grid-column: 1 / -1; display:grid; grid-template-columns:1fr 1fr; } .outgrid { grid-template-columns:1fr; } }
+  @media (max-width: 760px) { .control { grid-template-columns: 1fr; } .control .side { display:flex; } nav button { padding:0 8px; } .top .kpi, .top .pillstat { display:none; } }
+
+  /* ===== AB Live colouring (matches the dark output) ===== */
+  body { background: radial-gradient(120% 120% at 0% 0%, var(--grad1), var(--grad2)) fixed, var(--bg); }
+  .top { background:rgba(7,8,12,.55); backdrop-filter: blur(14px); border-bottom-color:var(--line); }
+  .card { background:var(--panel); border-color:var(--line); backdrop-filter: blur(10px); }
+  .in, .search, .bk .ctl select, .bk .ctl input, .dlg-mins input { background:rgba(0,0,0,.35); border-color:var(--line2); }
+  .btn { background:rgba(255,255,255,.06); border-color:var(--line2); }
+  .btn:hover { border-color:rgba(255,255,255,.45); }
+  .seg { border-color:var(--line2); } .seg button.on { background:rgba(255,255,255,.1); }
+  .pillstat { background:var(--panel); border-color:var(--line); }
+  h2 { color:rgba(244,246,251,.6); }
+  /* row cards: coloured top edge + status pill, like the output's row panels */
+  .rowc { border-left:1px solid var(--line); border-top:3px solid var(--ok); }
+  .rowc.down { border-top-color:var(--bad); } .rowc.part { border-top-color:var(--warn); }
+  .rowc .stp { font: 700 10px "Bahnschrift","Segoe UI",sans-serif; letter-spacing:.2em; padding:3px 7px; background:var(--ok); color:#04120b; }
+  .rowc.down .stp { background:var(--bad); color:#fff; } .rowc.part .stp { background:var(--warn); color:#1a1000; }
+  .tag { border-color:var(--accent); color:var(--accent); }
+  /* PC numbers as outlined tiles */
+  .pcs i { font: 700 11px "Bahnschrift","Segoe UI",sans-serif; min-width:26px; padding:2px 4px; background:rgba(46,229,157,.16); border:1px solid rgba(46,229,157,.6); color:var(--ok); }
+  .pcs i.d { background:rgba(255,70,85,.15); border-color:rgba(255,70,85,.7); color:var(--bad); }
+  .pcs i.u { background:rgba(255,181,71,.18); border-color:rgba(255,181,71,.7); color:var(--warn); }
+  /* games */
+  .game { background:rgba(255,255,255,.05); }
+  .game.on { border-color:rgba(46,229,157,.28); }
+  .game.on .box { background:var(--ok); border-color:var(--ok); }
+  .game.part { border-color:rgba(255,181,71,.45); }
+  /* bookings map + panels */
+  #bkMap { --sm-bg: rgba(0,0,0,.28); }
+  .ctx { background:rgba(14,16,24,.96); border-color:var(--line2); backdrop-filter: blur(12px); }
+  .dlg { background:rgba(14,16,24,.97); }
+  .toast { background:rgba(10,12,18,.92); backdrop-filter: blur(12px); }
+  .bkinfo .stat, .ctx .h, .ctx hr { border-color:var(--line); }
+  #updBtn { border-color:#2ee59d; color:#2ee59d; white-space:nowrap; } #updBtn.ready { background:#2ee59d; color:#0b0f1a; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><img id="appLogo" alt="" hidden><div class="mark" id="appMark">AB</div><div><b>GizSmart</b><span>AB Live <i id="appVer" title="Version and updates" style="font-style:normal;opacity:.6;text-transform:none;cursor:pointer"></i></span></div></div>
+  <nav role="tablist">
+    <button class="on" data-view="control">Control</button>
+    <button data-view="checks">Error check<span class="badge" id="badge" hidden></span></button>
+    <button data-view="layout">Rows &amp; games</button>
+    <button data-view="bookings">Bookings<span class="badge info" id="bkBadge" hidden></span></button>
+    <button data-view="output">Output</button>
+    <button data-view="gizmo">Gizmo</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="kpi"><b id="kAvail">0</b><span id="kOf">of 0 live</span></div>
+  <div class="pillstat"><span class="dot" id="gzDot"></span><span id="gzTxt">Gizmo off</span></div>
+  <button class="ghost upd-badge" id="updBtn" hidden title="Updates"></button>
+  <button class="ghost" id="toV1" title="Switch to the Windows 98 version">98 mode</button>
+</header>
+
+<main>
+  <!-- CONTROL -->
+  <section class="view on" data-v="control">
+    <div class="control">
+      <div>
+        <div class="sect-head"><h2>PC rows</h2><div class="spacer"></div><button class="ghost" data-act="rowson">All on</button></div>
+        <div class="rows" id="rows"></div>
+      </div>
+      <div>
+        <div class="sect-head"><h2>Games</h2></div>
+        <div class="toolbar">
+          <input class="search" id="q" type="search" placeholder="Search games" aria-label="Search games">
+          <div class="seg" id="filter">
+            <button class="on" data-f="all">All</button><button data-f="live">Live</button><button data-f="gone">Unavailable</button>
+          </div>
+          <button class="btn" data-act="all">Select all</button>
+          <button class="btn" data-act="none">Clear</button>
+          <button class="btn" data-act="copy">Copy list</button>
+        </div>
+        <div class="games" id="games"></div>
+      </div>
+      <div class="side">
+        <div><div class="sect-head"><h2>Self check</h2><div class="spacer"></div><button class="ghost" data-goto="checks">All</button></div>
+          <div class="card issues" id="issuesMini"></div></div>
+        <div><div class="sect-head"><h2>Changes tonight</h2></div><div class="card log" id="log"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKS -->
+  <section class="view" data-v="checks">
+    <div class="sect-head"><h2>Self check</h2></div>
+    <p class="note">Checked every time something changes: duplicates in a row, the same game spelled two ways, games shared between rows, PC ranges that clash, and PC limits (like <b>AOE2 21-24</b>) that fall outside their row.</p>
+    <div class="card issues" id="issuesAll" style="max-width:900px"></div>
+  </section>
+
+  <!-- LAYOUT -->
+  <section class="view" data-v="layout">
+    <div class="sect-head"><h2>Rows &amp; games</h2><div class="spacer"></div>
+      <button class="btn" data-act="check">Check</button><button class="btn primary" data-act="apply">Apply</button><button class="ghost" data-act="reset">Restore sheet</button></div>
+    <p class="note">One game per line. Limit a game to some PCs the same way as your sheet: <b>Dusk (69-72 only)</b>. PC numbers are the Gizmo host numbers, e.g. <b>57-76</b> or <b>1-4, 9</b>. Changes go live when you press Apply, and only if the check finds no errors.</p>
+    <div class="roweds" id="roweds"></div>
+    <div class="sect-head" style="margin-top:26px"><h2>Games list sections</h2><div class="spacer"></div><button class="btn" id="addSec">Add section</button></div>
+    <p class="note">These are the headings on the output screen's games list, like <b>Couch Games</b> and <b>18+ Games</b>. Order matters: games show in the order you list them. A game can go in more than one section. Only games that are live right now appear.</p>
+    <div class="roweds" id="secEds"></div>
+    <div class="card issues resultbox" id="checkRes" hidden></div>
+  </section>
+
+  <!-- BOOKINGS -->
+  <section class="view" data-v="bookings">
+    <div class="sect-head"><h2>Bookings</h2><div class="spacer"></div>
+      <label class="chk" title="Booked seats always show as in use on the public screen. On: the time left shows on them too. Reservations never show there.">
+        <span class="sw" style="width:38px;height:20px"><input type="checkbox" id="bkPublic"><span></span></span> Show booking countdowns on the public screen</label>
+      <div class="seg" id="bkFilter" hidden><button class="on" data-f="all">All</button><button data-f="free">Free</button><button data-f="busy">Booked / in use</button></div>
+      <button class="ghost" id="bkSideBtn" title="Hide or show the panels beside the seat map">Hide side panel</button><div class="seg" id="bkView"><button class="on" data-v="map">Seat map</button><button data-v="list">List</button></div>
+    </div>
+    <p class="note" id="bkNote">Right-click a desk or couch and choose <b>Book…</b>. Click to see its details, Shift-click or drag a box to pick several. <span id="sellNote"></span></p>
+    <div class="bkmapwrap" id="bkMapWrap"><div id="bkMap" class="card"></div>
+      <aside class="bkside" id="bkSide"><div class="card bkpanel" data-panel="info"><div class="rh" data-fold="info"><h2>Details</h2><div class="spacer"></div><button class="fold" data-fold="info" title="Minimise / expand">−</button></div><div class="bkinfo" id="bkInfo"></div></div>
+        <div class="card bkpanel bkres" data-panel="res"><div class="rh" data-fold="res"><h2>Reservations</h2><span id="rvCount"></span><div class="spacer"></div><button class="ghost" id="rvAdd" title="Reserve the selected seats">+ Reserve</button><button class="fold" data-fold="res" title="Minimise / expand">−</button></div><div id="rvList"></div></div>
+      </aside></div>
+    <div class="bkgrid" id="bkList" hidden></div>
+  </section>
+
+  <!-- OUTPUT -->
+  <section class="view" data-v="output">
+    <div class="outgrid">
+      <div>
+        <div class="sect-head"><h2>Send to monitor</h2><div class="spacer"></div><span id="liveTag"></span></div>
+        <div class="card monitors" id="mons"></div>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="btn primary" id="goLive">Go live</button>
+          <button class="btn" id="stopLive">Stop</button>
+          <button class="btn" id="editOut">Design layout…</button>
+        </div>
+        <div class="toolbar"><span style="color:var(--mute);font-size:13px">Games list on screen</span>
+          <div class="seg" id="grpSeg"><button data-g="sections">Sections</button><button data-g="row">Per row</button><button data-g="none">A to Z</button></div></div>
+        <div class="toolbar" style="gap:16px;font-size:13px;color:var(--mute)"><span>Seats on screen</span>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-ls="look"> Same as the Bookings page</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-ls="names"> Names</label>
+          <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-ls="times"> Time left</label></div>
+        <div class="toolbar"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)"><input type="checkbox" id="evOn"> Show the event box (tournament, QR sign-up) - set it up in Design layout &rsaquo; Event box</label></div>
+        <div class="toolbar"><button class="btn" id="appLogoPick">App logo…</button><button class="ghost" id="appLogoClear">Remove logo</button><input type="file" id="appLogoFile" accept="image/*" hidden></div>
+        <p class="note">Design layout opens the output in a window: lay out the seat map on a grid (place chairs, couches and labels, number the PCs), pick a background, fonts and the games list style. Everything you change shows on the live screen straight away.</p>
+      </div>
+      <div>
+        <div class="sect-head"><h2>Preview</h2></div>
+        <div class="preview" id="preview"><iframe src="output.html?locked=1" title="Output preview" tabindex="-1"></iframe></div>
+      </div>
+    </div>
+    <div class="sect-head" style="margin-top:22px"><h2>Wait times web page</h2></div>
+    <div class="card" id="wlBox" style="padding:18px;max-width:1000px"></div>
+  </section>
+
+  <!-- GIZMO -->
+  <section class="view" data-v="gizmo">
+    <div class="sect-head"><h2>Read the Gizmo admin page</h2></div>
+    <div class="card" id="gwBox" style="padding:18px;max-width:1000px"></div>
+    <div class="sect-head" style="margin-top:22px"><h2>Gizmo connection (Web API)</h2></div>
+    <p class="note">Turn on the <b>Web API</b> in Gizmo Server settings (General options; default port 8080) and use an operator login. When every PC in a row is down, the row's games come off the list on their own.</p>
+    <div class="card" id="gzform"></div>
+    <div class="sect-head" style="margin-top:22px"><h2>Match Gizmo's PC details</h2></div>
+    <p class="note">If free PCs show as unavailable, or busy PCs and their time left don't show, this is where to fix it. Press <b>Read PCs from Gizmo</b>, check the preview against Gizmo, change any line that's wrong, then <b>Save matches</b>.</p>
+    <div class="card" id="fmBox" style="padding:18px;max-width:1000px"></div>
+    <div class="sect-head" style="margin-top:22px"><h2>Sell time through Gizmo</h2></div>
+    <div class="card" id="sellBox"></div>
+    <pre class="raw" id="gzOut" hidden></pre>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="ctx" id="ctx" role="menu" hidden></div>
+<div class="dlg-back" id="rvDlg" hidden>
+  <div class="dlg card" role="dialog" aria-modal="true" aria-labelledby="rvTitle" style="border-top-color:#6c5ce7">
+    <h3 id="rvTitle">Reserve</h3>
+    <div id="rvSeats" class="dlg-seats"></div>
+    <label class="field"><span>Name</span><input class="in" id="rvName" placeholder="Who it's for"></label>
+    <label class="field"><span>Game to be played</span><input class="in" id="rvGame" list="rvGames" placeholder="Pick or type a game"><datalist id="rvGames"></datalist></label>
+    <div id="rvWarn" class="dlg-warn"></div>
+    <div class="dlg-btns"><button class="btn" id="rvCancel">Cancel</button><button class="btn primary" id="rvOk" style="background:#6c5ce7;border-color:#6c5ce7">Reserve</button></div>
+  </div>
+</div>
+<div class="dlg-back" id="bkDlg" hidden>
+  <div class="dlg card" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle">Book</h3>
+    <div id="dlgSeats" class="dlg-seats"></div>
+    <label class="field"><span>Time</span><div class="dlg-mins" id="dlgMins"></div></label>
+    <label class="field"><span>Name (optional)</span><input class="in" id="dlgName" placeholder="Who's playing"></label>
+    <label class="chk" id="dlgSellWrap"><input type="checkbox" id="dlgSell" checked> Sell the time in Gizmo too</label>
+    <div id="dlgWarn" class="dlg-warn"></div>
+    <div class="dlg-btns"><button class="btn" id="dlgCancel">Cancel</button><button class="btn primary" id="dlgOk">Book</button></div>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="seatmap.js"></script>
+<script src="fieldmap.js"></script>
+<script src="gizmoweb.js"></script>
+<script src="qr.js"></script>
+<script src="waitlink.js"></script>
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const D = window.desktop || null;
+  let filter = 'all', view = 'control', editorBuilt = false, gizmoBuilt = false;
+
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 3500); }
+  const issueRow = (i) => `<div class="iss ${i.level}"><span class="ic">${i.level === 'error' ? '!' : i.level === 'warn' ? '!' : 'i'}</span><div>${esc(i.msg)}</div></div>`;
+
+  // live screen seat quick switches: look like the Bookings page, names, times
+  function syncLs() { const d = app.display || {}, t = d.timers || {}, se = d.seat || {};
+    const m = { look: se.look === 'bookings', names: !!t.names, times: t.gizmo !== false };
+    document.querySelectorAll('[data-ls]').forEach((el) => { el.checked = m[el.dataset.ls]; }); }
+  document.addEventListener('change', (e) => {
+    const k = e.target.dataset && e.target.dataset.ls; if (!k) return;
+    const d = JSON.parse(JSON.stringify(app.display || {})); d.seat = { ...(d.seat || {}) }; d.timers = { ...(d.timers || {}) };
+    if (k === 'look') { d.seat.look = e.target.checked ? 'bookings' : 'icons'; if (e.target.checked) d.mode = 'grid'; }
+    if (k === 'names') d.timers.names = e.target.checked;
+    if (k === 'times') { d.timers.gizmo = e.target.checked; d.timers.app = e.target.checked ? (d.timers.app ?? false) : false; }
+    app.saveDisplay(d);
+  });
+  let wl = null;
+  function render(app) {
+    syncLs();
+    if (!wl && window.WaitLink) wl = WaitLink.mount($('#wlBox'), app, { btn: 'btn', input: 'in', toast }); else if (wl) wl.sync();
+    const v = app.view(), res = v.result;
+    // rows
+    $('#rows').innerHTML = res.rows.map((r) => {
+      let sub, cls = '';
+      if (r.gizmoOff) { sub = 'Every PC is down in Gizmo'; cls = 'bad'; }
+      else if (r.manualOff) { sub = 'Switched off: its games are off the list unless another row has them'; cls = 'bad'; }
+      else if (r.pcsUp !== null) sub = `${r.pcsUp} of ${r.pcs.length} PCs up`;
+      else sub = r.pcs ? `PCs ${r.range}` : 'No PC numbers yet';
+      const part = r.available && r.pcsDown > 0;
+      const pcs = r.pcs && r.pcs.length <= 40 ? `<div class="pcs">${r.pcs.map((n) => `<i class="${!r.available || r.downPcs.includes(n) ? 'd' : r.usePcs && r.usePcs.includes(n) ? 'u' : ''}">${n}</i>`).join('')}</div>` : '';
+      const stp = !r.available ? (r.manualOff ? 'CLOSED' : 'OFFLINE') : part ? `${r.pcsUp}/${r.pcs.length} UP` : 'OPEN';
+      return `<div class="card rowc ${r.available ? (part ? 'part' : '') : 'down'}">
+        <div class="nm">${esc(r.name)}${r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ''}<span style="color:var(--faint);font-size:12px">${r.games.length}</span><span class="stp">${stp}</span></div>
+        <label class="sw" title="${r.available ? 'Switch row off' : 'Switch row on'}"><input type="checkbox" data-row="${r.id}" ${r.available ? 'checked' : ''} ${r.gizmoOff ? 'disabled' : ''} aria-label="${esc(r.name)} available"><span></span></label>
+        <div class="sub ${cls}">${esc(sub)}</div>${pcs}</div>`;
+    }).join('');
+
+    // games
+    const q = GP.key($('#q').value);
+    const shown = res.games.filter((g) => (!q || g.key.includes(q)) &&
+      (filter === 'all' || (filter === 'live' && (g.status === 'on' || g.status === 'partial')) || (filter === 'gone' && (g.status === 'removed' || g.status === 'off'))));
+    $('#games').innerHTML = shown.map((g) => {
+      const cls = g.status === 'removed' ? 'gone' : g.status === 'off' ? 'off' : g.status === 'partial' ? 'on part' : 'on';
+      const sub = g.status === 'removed' ? g.reason : g.status === 'partial' ? g.reason : g.status === 'off' ? 'Not offered tonight' : g.entries.map((e) => e.rowName + (e.pcs ? ` · PCs ${e.pcs}` : '')).join(' · ');
+      return `<button class="game ${cls}" data-game="${g.key}" ${g.selectable ? '' : 'disabled'} title="${esc(g.reason || '')}" aria-pressed="${g.status === 'on' || g.status === 'partial'}">
+        <span class="box"></span><span class="t"><b>${esc(g.name)}</b><small>${esc(sub)}</small></span>
+        ${g.entries.length > 1 ? `<span class="multi" title="On ${g.entries.length} rows">×${g.entries.length}</span>` : ''}${g.tags.length ? `<span class="tag">${esc(g.tags.join(' '))}</span>` : ''}</button>`;
+    }).join('') || `<div class="empty">No games match.</div>`;
+
+    // issues
+    const imp = v.issues.filter((i) => i.level !== 'info');
+    $('#issuesMini').innerHTML = imp.length ? imp.slice(0, 5).map(issueRow).join('') + (imp.length > 5 ? `<div class="empty">+${imp.length - 5} more</div>` : '') : `<div class="empty">All good. No problems found.</div>`;
+    $('#issuesAll').innerHTML = v.issues.map(issueRow).join('') || `<div class="empty">All good.</div>`;
+    const errs = v.issues.filter((i) => i.level === 'error').length;
+    const b = $('#badge'); b.hidden = !imp.length; b.textContent = imp.length; b.classList.toggle('err', errs > 0);
+    $('#log').textContent = v.log.length ? v.log.join('\n') : 'Nothing has changed yet.';
+
+    renderBookings(app);
+    const grp = (app.display && app.display.side && app.display.side.group) || 'sections';
+    $$('#grpSeg button').forEach((b) => b.classList.toggle('on', b.dataset.g === grp));
+    $('#evOn').checked = !!(app.display && app.display.promo && app.display.promo.on);
+    $('#bkPublic').checked = !!(app.display && app.display.timers && app.display.timers.app);
+    // header
+    $('#kAvail').textContent = res.available.length; $('#kOf').textContent = `of ${res.games.length} live`;
+    const g = v.gizmo;
+    $('#gzDot').className = 'dot ' + (!g.enabled ? '' : g.ok ? 'ok' : 'bad');
+    $('#gzTxt').textContent = !g.enabled ? 'Gizmo off · manual' : g.ok ? `Gizmo · ${g.count} PCs` : 'Gizmo not connected';
+  }
+
+  // ---- Layout editor
+  function readEditor() {
+    return { rows: $$('.rowed:not(.seced)').map((el) => ({ id: el.dataset.id, name: $('[data-f=name]', el).value.trim() || el.dataset.id,
+      tag: $('[data-f=tag]', el).value.trim(), range: $('[data-f=range]', el).value.trim(), games: GP.parseGameLines($('[data-f=games]', el).value) })),
+      sections: $$('.seced').map((el) => ({ id: el.dataset.id, name: $('[data-f=name]', el).value.trim() || 'Section',
+        games: $('[data-f=games]', el).value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) })) };
+  }
+  const secCard = (x) => `
+      <div class="card rowed seced" data-id="${esc(x.id)}">
+        <label class="field" style="grid-column:1"><span>Section heading</span><input class="in" data-f="name" value="${esc(x.name)}"></label>
+        <div class="field" style="justify-content:flex-end"><button class="btn" data-delsec title="Remove section">Remove</button></div>
+        <label class="field full"><span>Games in this section (one per line)</span><textarea class="in" data-f="games" spellcheck="false">${esc(x.games.join('\n'))}</textarea></label>
+      </div>`;
+  function buildEditor(app) {
+    editorBuilt = true;
+    $('#roweds').innerHTML = app.layout.rows.map((r) => `
+      <div class="card rowed" data-id="${r.id}">
+        <label class="field"><span>Row name</span><input class="in" data-f="name" value="${esc(r.name)}"></label>
+        <label class="field"><span>Tag</span><input class="in" data-f="tag" value="${esc(r.tag)}" placeholder="18+"></label>
+        <label class="field full"><span>PC numbers in Gizmo</span><input class="in" data-f="range" value="${esc(r.range)}" placeholder="e.g. 57-76"></label>
+        <label class="field full"><span>Games (one per line)</span><textarea class="in" data-f="games" spellcheck="false">${esc(GP.gameLines(r.games))}</textarea></label>
+      </div>`).join('');
+    $('#secEds').innerHTML = GP.normaliseLayout(app.layout).sections.map(secCard).join('');
+    $('#checkRes').hidden = true;
+  }
+  $('#addSec').onclick = () => { $('#secEds').insertAdjacentHTML('beforeend', secCard({ id: 's' + Date.now(), name: 'New section', games: [] })); $('#secEds').lastElementChild.querySelector('input').select(); };
+  $('#secEds').addEventListener('click', (e) => { if (e.target.closest('[data-delsec]')) e.target.closest('.seced').remove(); });
+  function showCheck(issues, head) {
+    const box = $('#checkRes'); box.hidden = false;
+    box.innerHTML = (head ? `<div class="iss info"><span class="ic">i</span><div>${esc(head)}</div></div>` : '') + (issues.map(issueRow).join('') || `<div class="empty">No problems found.</div>`);
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---- Gizmo form
+  let fm = null;
+  async function buildGizmo(app) {
+    gizmoBuilt = true;
+    const s = await GP.Store.getSettings();
+    if (!s) { $('#gzform').innerHTML = `<div class="empty">Gizmo needs the app (or the local server) running. Open AB Live GizSmart from its .exe.</div>`; return; }
+    const z = s.gizmo;
+    $('#gzform').innerHTML = `<div class="form">
+      <label for="gzOn">Use Gizmo</label><label class="sw"><input type="checkbox" id="gzOn" ${z.enabled ? 'checked' : ''}><span></span></label>
+      <label for="gzDocs">Command list address</label><div style="display:flex;gap:8px"><input class="in" id="gzDocs" value="${esc(z.docsUrl || '')}" placeholder="http://gizmo.local/doc/"><button class="btn" id="gzRead" style="white-space:nowrap">Read command list</button></div>
+      <span></span><div id="gzSuggest" style="font-size:12px;color:var(--mute)">Paste the address of Gizmo's API documentation page and press Read command list. It sets up the address and commands below for you.</div>
+      <label for="gzUrl">Web API address</label><input class="in" id="gzUrl" value="${esc(z.baseUrl)}" placeholder="http://gizmo.local">
+      <label for="gzUser">Operator username</label><input class="in" id="gzUser" value="${esc(z.username)}">
+      <label for="gzPass">Password</label><input class="in" type="password" id="gzPass" placeholder="${z.hasPassword ? 'Saved · leave blank to keep' : ''}">
+      <label for="gzPath">Hosts list command</label><input class="in" id="gzPath" value="${esc(z.hostsPath)}">
+      <label for="gzTok">Login token command</label><input class="in" id="gzTok" value="${esc(z.tokenPath || '')}" placeholder="blank = send username and password each time">
+      <label for="gzPoll">Check every (s)</label><input class="in" id="gzPoll" type="number" min="5" value="${z.pollSeconds}">
+      <span></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="gzSave">Save &amp; connect</button><button class="btn" id="gzRaw">Show raw host data</button></div>
+      <span></span><div id="gzRes" style="color:var(--mute);font-size:13px"></div>
+
+      <span class="sellhead">Sell time through Gizmo <small>optional</small></span>
+      <span></span><div class="sellnote">Booking in this app works without any of this: the seat is held and timed here. Selling also puts the time onto the PC in Gizmo, so it's charged and the customer can log in. Set it up in three steps:</div>
+      <label>1. Find the command</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="slFind">Find commands on my Gizmo</button><span id="slFindRes" style="color:var(--mute);font-size:12px"></span></div>
+      <span></span><div><div id="slList" class="sl-list" hidden></div></div>
+      <label for="slMethod">2. Check it</label><div style="display:grid;grid-template-columns:90px 1fr;gap:8px"><select class="in" id="slMethod">${['POST', 'PUT', 'GET'].map((m) => `<option ${z.sell && z.sell.method === m ? 'selected' : ''}>${m}</option>`).join('')}</select><input class="in" id="slPath" value="${esc(z.sell ? z.sell.path : '')}" placeholder="Command path, e.g. /api/..."></div>
+      <label for="slBody">Body (JSON)</label><textarea class="in" id="slBody" style="min-height:70px" placeholder='{"minutes": {minutes}}'>${esc(z.sell ? z.sell.body : '')}</textarea>
+      <label for="slProd">Time product ID</label><input class="in" id="slProd" value="${esc(z.sell ? z.sell.productId : '')}" placeholder="only if the command needs a product">
+      <span></span><div style="color:var(--mute);font-size:12px">Fill-ins the app swaps in when you book: {pc} {hostId} {hostName} {minutes} {seconds} {username} {productId}</div>
+      <label>Preview</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="in" id="slTestPc" style="width:110px" placeholder="PC number"><input class="in" id="slTestMin" style="width:110px" value="60" placeholder="minutes"><button class="btn" id="slPreview">Preview request</button><span style="color:var(--mute);font-size:12px">Shows what would be sent. Nothing is charged.</span></div>
+      <span></span><div><pre class="raw" id="slOut" hidden style="margin:0;max-width:none"></pre></div>
+      <label for="slOn">3. Turn it on</label><div style="display:flex;gap:10px;align-items:center"><label class="sw"><input type="checkbox" id="slOn" ${z.sell && z.sell.enabled ? 'checked' : ''}><span></span></label><span style="color:var(--mute);font-size:12px">Adds "Sell in Gizmo" to the Book dialog. Press Save &amp; connect after.</span></div>
+      <span></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="gzSave2">Save &amp; connect</button></div></div>`;
+    $('#gzSave').onclick = async () => {
+      $('#gzRes').textContent = 'Connecting…';
+      const r = await GP.Store.putSettings({ gizmo: { enabled: $('#gzOn').checked, baseUrl: $('#gzUrl').value.trim(), username: $('#gzUser').value.trim(),
+        password: $('#gzPass').value, hostsPath: $('#gzPath').value.trim(), 
+        pollSeconds: +$('#gzPoll').value || 20,
+        docsUrl: $('#gzDocs').value.trim(), tokenPath: $('#gzTok').value.trim(),
+        sell: { enabled: $('#slOn').checked, method: $('#slMethod').value, path: $('#slPath').value.trim(), body: $('#slBody').value.trim(), productId: $('#slProd').value.trim() } } });
+      sellOn = pageSell || ($('#slOn').checked && !!$('#slPath').value.trim());
+      $('#gzPass').value = ''; GP.Store.getSettings().then((st) => { if (st && st.gizmo) $('#gzTok').value = st.gizmo.tokenPath || ''; });
+      $('#gzRes').innerHTML = !r.enabled ? 'Saved. Gizmo is off, rows are manual.' : r.ok ? `<span style="color:var(--ok)">Connected · ${r.count} PCs found</span> · ${r.inUse} in use · ${r.timed} with time left · ${r.down} down${r.unmapped ? ` · ${r.unmapped} without a number` : ''}<br><span style="color:var(--mute)">If that doesn't match Gizmo, fix it under Match Gizmo's PC details below.</span>` : `<span style="color:var(--bad)">${esc(r.error)}</span>`;
+      app.poll(); if (r.ok && fm) fm.load();
+    };
+    // move the selling steps into their own card under the matcher
+    { const box = document.createElement('div'); box.className = 'form'; let n = $('#gzform .sellhead'); while (n) { const nx = n.nextElementSibling; box.appendChild(n); n = nx; }
+      box.firstElementChild.remove(); $('#sellBox').innerHTML = ''; $('#sellBox').appendChild(box); }
+    $('#gzSave2').onclick = () => $('#gzSave').click();
+    GizmoWeb.mount($('#gwBox'), { btn: 'btn', primary: 'primary', input: 'in', onSaved: () => { app.poll(true); refreshSell(); } });
+    fm = FieldMap.mount($('#fmBox'), { btn: 'btn', primary: 'primary', input: 'in', statusPath: z.statusPath || '', onSaved: () => app.poll(true) });
+    if (z.enabled) fm.load();
+    const sellForm = () => ({ enabled: $('#slOn').checked, method: $('#slMethod').value, path: $('#slPath').value.trim(), body: $('#slBody').value.trim(), productId: $('#slProd').value.trim() });
+    let found = [];
+    async function runDiscover(btn) {
+      const label = btn.textContent; btn.disabled = true; btn.textContent = 'Reading…';
+      $('#slFindRes').textContent = 'Looking…'; $('#gzSuggest').textContent = 'Reading the command list…';
+      const r = await (await fetch('/api/gizmo/discover', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ docsUrl: $('#gzDocs').value.trim(), baseUrl: $('#gzUrl').value.trim(), username: $('#gzUser').value.trim(), password: $('#gzPass').value }) })).json().catch(() => ({ ok: false, error: 'No reply from the app.' }));
+      btn.disabled = false; btn.textContent = label;
+      if (!r.ok) { $('#gzSuggest').innerHTML = `<span style="color:var(--bad)">${esc(r.error)}</span>${r.tried ? `<details><summary>What was tried</summary>${esc(r.tried.join('\n')).replace(/\n/g, '<br>')}</details>` : ''}`; $('#slFindRes').textContent = r.error; return; }
+      const notes = [`Read ${r.total} commands from ${esc(r.source)}.`];
+      if (r.base && $('#gzUrl').value.trim().replace(/\/+$/, '') !== r.base) { $('#gzUrl').value = r.base; notes.push(`Web API address set to <b>${esc(r.base)}</b>.`); }
+      if (r.hosts && r.hosts.length && $('#gzPath').value.trim() !== r.hosts[0]) { $('#gzPath').value = r.hosts[0]; notes.push(`Hosts list command set to <b>${esc(r.hosts[0])}</b>.`); }
+      if (r.token && r.token.length && !$('#gzTok').value.trim()) notes.push(`It also has a login token command (<code>${esc(r.token[0].path)}</code>), which the app will use if the plain login is refused.`);
+      notes.push('Press <b>Save &amp; connect</b> to try it.');
+      $('#gzSuggest').innerHTML = `<span style="color:var(--ok)">${notes.join(' ')}</span>`;
+      if (fm && r.status) fm.setStatusCandidates(r.status);
+      const ut = $('#useTok'); if (ut) ut.onclick = (e) => { e.preventDefault(); $('#gzTok').value = r.token[0].path; toast('Token command set. Press Save & connect.'); };
+      const list = r.endpoints && r.endpoints.length ? r.endpoints : r.all || [];
+      found = list;
+      $('#slFindRes').textContent = `Found ${r.total} commands. Most likely ones for selling time first:`;
+      $('#slList').hidden = !list.length;
+      $('#slList').innerHTML = list.map((e, i) => `<div class="sl-item"><span class="m ${e.method}">${esc(e.method || '?')}</span><code title="${esc(e.path)}">${esc(e.path)}</code><span class="d" title="${esc(e.summary || '')}">${esc(e.summary || e.tag || '')}${e.bodyFields && e.bodyFields.length ? ` · body: ${esc(e.bodyFields.join(', '))}` : ''}</span><button class="btn" data-use="${i}">Use</button></div>`).join('');
+    }
+    $('#gzRead').onclick = () => runDiscover($('#gzRead'));
+    $('#slFind').onclick = () => runDiscover($('#slFind'));
+    $('#slList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-use]'); if (!b) return;
+      const t = GP.sellTemplate(found[+b.dataset.use]);
+      $('#slMethod').value = t.method === 'GET' ? 'GET' : t.method === 'PUT' ? 'PUT' : 'POST'; $('#slPath').value = t.path; $('#slBody').value = t.body;
+      toast(t.unknown.length ? `Filled in. Check these by hand: ${t.unknown.join(', ')}` : 'Filled in. Preview it to check.');
+      $('#slPreview').click();
+    });
+    $('#slPreview').onclick = async () => {
+      const pc = $('#slTestPc').value.trim() || (app.bookables().find((x) => x.pc != null) || {}).pc || 1;
+      const r = await (await fetch('/api/gizmo/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dryRun: true, sell: sellForm(), pc: +pc, minutes: +$('#slTestMin').value || 60, username: 'Test' }) })).json();
+      $('#slOut').hidden = false;
+      $('#slOut').textContent = r.ok ? `${r.method} ${r.url}\n${r.body ? '\n' + r.body : '(no body)'}${r.jsonOk === false ? '\n\n⚠ The body is not valid JSON. Check quotes and commas.' : ''}${/\{[a-zA-Z]+\}/.test(r.url + r.body) ? '\n\n⚠ Some {fill-ins} were not recognised and will be sent as-is.' : ''}` : r.error;
+    };
+    $('#gzRaw').onclick = async () => {
+      const r = await (await fetch('/api/gizmo/raw')).json();
+      $('#gzOut').hidden = false; $('#gzOut').textContent = r.ok ? `${r.total} hosts. First two exactly as Gizmo sends them:\n\n${JSON.stringify(r.sample, null, 2)}` : r.error;
+    };
+  }
+
+  // ---- Bookings
+  let bkFilter = 'all', bkView = 'map', sellOn = false; let pageSell = false;
+  const bkSel = new Set();
+  const MINS = [15, 30, 45, 60, 90, 120, 180, 240];
+  const minLabel = (m) => (m < 60 ? m + ' min' : m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : m / 60 + (m === 60 ? ' hour' : ' hours'));
+  const STATE = { free: 'Free', booked: 'Booked', gizmo: 'Gizmo session', down: 'Unavailable' };
+  const clock = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+  function renderBookings(app) {
+    const all = app.bookables(), infos = all.map((b) => SeatMap.info(app, b.key));
+    const busy = infos.filter((s) => s.state === 'booked' || s.state === 'gizmo').length;
+    const bb = $('#bkBadge'); bb.hidden = !busy; bb.textContent = busy;
+    $('#sellNote').textContent = sellOn ? 'Gizmo selling is on.' : 'To charge time in Gizmo too, set up Sell time on the Gizmo tab.';
+    if (bkView === 'map') { SeatMap.render($('#bkMap'), app, { sel: bkSel, theme: 'tiles' }); renderInfo(app, infos); renderReservations(); }
+    else renderList(app, infos);
+  }
+
+  // Details panel: one seat, several seats, or a summary
+  function renderInfo(app, infos) {
+    const box = $('#bkInfo'); if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+    const sel = [...bkSel].map((k) => SeatMap.info(app, k));
+    if (!sel.length) {
+      const c = (st) => infos.filter((s) => s.state === st).length, seat = (app.display && app.display.seat) || {};
+      const soon = infos.filter((s) => s.timer && s.timer.endsAt - Date.now() < 10 * 60000).sort((x, y) => x.timer.endsAt - y.timer.endsAt);
+      box.innerHTML = `<h3>Tonight</h3>
+        <div><div class="stat"><span>Free</span><b>${c('free')}</b></div><div class="stat"><span>Booked in the app</span><b>${c('booked')}</b></div>
+        <div class="stat"><span>Gizmo sessions</span><b>${c('gizmo')}</b></div><div class="stat"><span>Unavailable</span><b>${c('down')}</b></div></div>
+        ${soon.length ? `<div><h2 style="margin-bottom:8px">Finishing soon</h2>${soon.slice(0, 8).map((s) => `<div class="stat"><span>${esc(s.label)}${s.booking && s.booking.name ? ' · ' + esc(s.booking.name) : ''}</span><b data-ends="${s.timer.endsAt}"></b></div>`).join('')}</div>` : ''}
+        <div class="legend"><span><i style="background:rgba(46,229,157,.16);border:1px solid #2ee59d"></i>Free</span><span><i style="background:rgba(255,59,59,.6);border:1px solid #ff6b6b"></i>Booked in the app</span>
+        <span><i style="background:rgba(255,59,59,.22);border:1px solid #ff3b3b"></i>Gizmo session</span><span><i style="background:rgba(140,146,160,.12);border:1px solid rgba(140,146,160,.6)"></i>Unavailable</span><span><i style="border:2px dashed #9b8cff"></i>Reserved (purple R)</span></div>
+        <p class="note" style="margin:0">Right-click a seat for <b>Book…</b>, more time or End. Click a seat for its details.</p>`;
+    } else if (sel.length === 1) {
+      const s = sel[0], b = s.booking, t = s.timer, h = s.host;
+      box.innerHTML = `<h3>${esc(s.label)} <small>${esc(s.row ? s.row.name : '')}${s.kind === 'couch' ? ' · couch' : ''}</small></h3>
+        <div><span class="pillst ${s.state}">${STATE[s.state]}</span></div>
+        ${t ? `<div><div class="big" data-ends="${t.endsAt}"></div><div class="note" style="margin:0">left · ends ${clock(t.endsAt)}</div></div>` : ''}
+        <dl>
+          ${s.pc != null ? `<dt>PC number</dt><dd>${s.pc}</dd>` : ''}
+          ${s.row ? `<dt>Row</dt><dd>${esc(s.row.name)}${s.row.tag ? ' · ' + esc(s.row.tag) : ''}</dd>` : ''}
+          ${b ? `<dt>Booked by</dt><dd>${esc(b.name || '—')}</dd><dt>Booked</dt><dd>${clock(b.startedAt)} for ${minLabel(b.minutes)}</dd><dt>Sold in Gizmo</dt><dd>${b.sold ? 'Yes' : 'No'}</dd>` : ''}
+          ${s.state === 'gizmo' ? `<dt>Gizmo user</dt><dd>${esc((t && t.name) || (h && h.user) || '—')}</dd>` : ''}
+          ${h ? `<dt>Gizmo status</dt><dd>${h.up ? (h.inUse ? 'In use' : 'Online, free') : 'Down' + (h.reason ? ' (' + esc(h.reason) + ')' : '')}</dd>` : s.gizmo ? `<dt>Gizmo status</dt><dd>${app.gizmo.enabled ? 'Not reported' : 'Gizmo off'}</dd>` : '<dt>Timer</dt><dd>Kept by the app</dd>'}
+          ${s.state === 'down' ? `<dt>Why</dt><dd>${esc(s.why)}</dd>` : ''}
+          ${s.reservation ? `<dt>Reserved</dt><dd><span class="pillst resv">R</span> ${esc(s.reservation.name || 'No name')}${s.reservation.game ? ' · ' + esc(s.reservation.game) : ''}</dd>` : ''}
+        </dl>
+        <div class="acts">${actionsFor([s])}</div>`;
+    } else {
+      box.innerHTML = `<h3>${sel.length} seats selected</h3>
+        <div class="selList">${sel.map((s) => `<div class="stat"><span>${esc(s.label)}</span><span class="pillst ${s.state}">${STATE[s.state]}</span></div>`).join('')}</div>
+        <div class="acts">${actionsFor(sel)}</div>`;
+    }
+    tickBookings();
+  }
+  function actionsFor(sel) {
+    const items = SeatMap.menuFor(app, sel.map((s) => s.key)).filter((i) => i.id && i.id !== 'details' && !i.disabled);
+    return items.map((i) => `<button class="btn ${i.bold ? 'primary' : ''}" data-act2="${i.id}">${esc(i.label.replace(/ \(\d+ booked\)$/, ''))}</button>`).join('') || '';
+  }
+
+  // List view (the old cards)
+  function renderList(app, infos) {
+    const list = $('#bkList'); if (list.contains(document.activeElement)) return;
+    const shown = infos.filter((s) => bkFilter === 'all' || (bkFilter === 'free' ? s.state === 'free' : s.state === 'booked' || s.state === 'gizmo'));
+    list.innerHTML = shown.map((s) => {
+      const b = s.booking, t = s.timer;
+      const st = s.state === 'down' ? esc(s.why || 'Unavailable') : s.state === 'booked' ? `Booked${b.name ? ' · ' + esc(b.name) : ''}${b.sold ? ' · sold in Gizmo' : ''}` : s.state === 'gizmo' ? `Gizmo session${t && t.name ? ' · ' + esc(t.name) : ''}` : 'Free';
+      return `<div class="card bk ${s.state === 'gizmo' ? 'gz' : s.state}" data-key="${esc(s.key)}">
+        <div class="bkh"><b>${esc(s.label)}</b><small>${esc(s.row ? s.row.name : '')}${s.kind === 'couch' ? ' · couch' : ''}</small>${t ? `<span class="left" data-ends="${t.endsAt}"></span>` : ''}</div>
+        <div class="st">${st}</div><div class="ctl">${actionsFor([s])}</div></div>`;
+    }).join('') || `<div class="empty">No seats yet. Add PC numbers to rows under Rows &amp; games, or place seats on the seat map (Output > Design layout).</div>`;
+    tickBookings();
+  }
+
+  function tickBookings() {
+    const now = Date.now();
+    for (const el of $$('#bkList [data-ends], #bkInfo [data-ends]')) { const l = +el.dataset.ends - now; el.textContent = GP.fmtLeft(l); el.classList.toggle('soon', l < 5 * 60000); if (l <= 0 && !tickBookings.pending) { tickBookings.pending = true; setTimeout(() => { tickBookings.pending = false; render(app); }, 500); } }
+    if (bkView === 'map' && $('#bkMap')) SeatMap.tick($('#bkMap'));
+  }
+  setInterval(tickBookings, 1000);
+
+  // ---- actions (menu, details panel and list all use these)
+  async function gizmoEnd(pcs) {
+    if (!pcs.length) return null;
+    return (await fetch('/api/gizmo/end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pcs }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+  }
+  const endMsg = (r, pcs) => !r ? '' : !r.ok ? `Gizmo: couldn't end the session (${r.error})` : r.waiting ? 'Gizmo window: check it and finish the last step there.' : r.unconfirmed && r.unconfirmed.length ? `Gizmo: PC ${r.unconfirmed.join(', ')} still shows busy, check the Gizmo window.` : `Session ended in Gizmo on PC ${pcs.join(', ')}.`;
+  async function runAction(keys, id) {
+    const infos = keys.map((k) => SeatMap.info(app, k)), booked = infos.filter((s) => s.state === 'booked');
+    if (id === 'book') return openBook(infos.filter((s) => s.state !== 'down' && s.state !== 'booked'));
+    if (id.startsWith('ext:')) { const m = +id.slice(4); booked.forEach((s) => app.extend(s.key, m)); toast(`Added ${m} minutes${booked.length > 1 ? ` to ${booked.length} bookings` : ''}.`); return; }
+    if (id === 'rename') { const b = booked[0], v = prompt('Name for this booking', b.booking.name || ''); if (v !== null) { app.state.bookings[b.key].name = v.trim(); app.after(); } return; }
+    if (id === 'end') {
+      const pcs = app.pageEnd ? booked.filter((s) => s.pc != null).map((s) => s.pc) : [];
+      if (!confirm((booked.length > 1 ? `End ${booked.length} bookings now?` : `End the booking on ${booked[0].label} now?`) + (pcs.length ? '\n\nThis also ends the session in Gizmo.' : ''))) return;
+      booked.forEach((s) => app.endBooking(s.key));
+      if (pcs.length) { toast('Ending the session in Gizmo...'); toast(endMsg(await gizmoEnd(pcs), pcs)); }
+      return;
+    }
+    if (id === 'gzend') {
+      const pcs = infos.filter((s) => s.pc != null && (s.state === 'gizmo' || s.state === 'booked')).map((s) => s.pc);
+      if (!pcs.length || !confirm(`End the Gizmo session on PC ${pcs.join(', ')} now?`)) return;
+      infos.filter((s) => s.state === 'booked').forEach((s) => app.endBooking(s.key));
+      toast('Ending the session in Gizmo...'); toast(endMsg(await gizmoEnd(pcs), pcs)); return;
+    }
+    if (id === 'details') { if (bkView !== 'map') setBkView('map'); render(app); }
+    if (id === 'reserve') return openReserve(infos.filter((s) => s.state !== 'down'));
+    if (id.startsWith('checkin:')) { const r = app.reservations().find((x) => x.id === id.slice(8)); if (r) openBook(r.keys.map((k) => SeatMap.info(app, k)).filter((x) => x.state !== 'down'), { name: r.name, resId: r.id, game: r.game }); return; }
+    if (id.startsWith('unreserve:')) { const r = app.reservations().find((x) => x.id === id.slice(10)); if (r && confirm(`Cancel the reservation${r.name ? ' for ' + r.name : ''}?`)) app.cancelReservation(r.id); return; }
+  }
+
+  // ---- Reservations
+  const seatLabel = (k) => { const b = (app._bkIndex || {})[k]; return b ? b.label : k.replace(/^pc:/, 'PC '); };
+  function renderReservations() {
+    const list = app.reservations(), now = Date.now();
+    $('#rvCount').textContent = list.length ? `${list.length}` : '';
+    $('#rvList').innerHTML = list.map((r) => {
+      const mins = Math.max(0, Math.round((now - (r.created || now)) / 60000));
+      const sel = r.keys.every((k) => bkSel.has(k)) && bkSel.size === r.keys.length;
+      return `<div class="rv${sel ? ' sel' : ''}" data-rid="${r.id}">
+        <div class="t">R<small>${r.created ? clock(r.created) : ''}${mins ? `<br>${mins < 60 ? mins + 'm' : Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm'} ago` : ''}</small></div>
+        <div class="who">${esc(r.name || 'No name')}</div>
+        <div class="seats">${esc(r.keys.map(seatLabel).join(', '))}</div>
+        ${r.game ? `<div class="nt">Playing ${esc(r.game)}</div>` : '<div></div>'}
+        <div class="ra"><button class="btn primary" data-rv="checkin">Check in</button><button class="btn" data-rv="edit">Edit</button><button class="btn" data-rv="cancel">Cancel</button></div></div>`;
+    }).join('') || `<div class="rv-empty">No reservations. Right-click seats and choose Reserve…</div>`;
+  }
+  $('#rvList').addEventListener('click', (e) => {
+    const row = e.target.closest('.rv'); if (!row) return;
+    const r = app.reservations().find((x) => x.id === row.dataset.rid); if (!r) return;
+    const b = e.target.closest('[data-rv]');
+    if (!b) { bkSel.clear(); r.keys.forEach((k) => bkSel.add(k)); render(app); return; }
+    if (b.dataset.rv === 'checkin') runAction(r.keys, 'checkin:' + r.id);
+    if (b.dataset.rv === 'cancel') runAction(r.keys, 'unreserve:' + r.id);
+    if (b.dataset.rv === 'edit') openReserve(r.keys.map((k) => SeatMap.info(app, k)), r);
+  });
+  $('#rvAdd').onclick = () => { if (!bkSel.size) return toast('Select seats on the map first (click, Shift-click or drag a box).'); runAction([...bkSel], 'reserve'); };
+
+  let rvKeys = [], rvEdit = null;
+  function openReserve(seats, existing) {
+    if (!seats.length) return toast('Those seats are already reserved or unavailable.');
+    rvKeys = seats.map((s) => s.key); rvEdit = existing || null;
+    $('#rvTitle').textContent = existing ? 'Edit reservation' : seats.length === 1 ? `Reserve ${seats[0].label}` : `Reserve ${seats.length} seats`;
+    $('#rvSeats').textContent = seats.map((s) => s.label).join(', ');
+    // games list: the games live on these seats' rows first, then everything else that's on
+    const res = app.view().result, rowIds = new Set(seats.map((s) => s.row && s.row.id).filter(Boolean));
+    const live = res.available.map((g) => g.name), mine = res.available.filter((g) => g.entries.some((e) => rowIds.has(e.rowId) && e.live)).map((g) => g.name);
+    $('#rvGames').innerHTML = [...new Set([...mine, ...live])].map((n) => `<option value="${esc(n)}">`).join('');
+    $('#rvName').value = existing ? existing.name : ''; $('#rvGame').value = existing ? existing.game || '' : '';
+    $('#rvOk').textContent = existing ? 'Save' : 'Reserve';
+    const busy = seats.filter((s) => s.state === 'booked' || s.state === 'gizmo').map((s) => s.label);
+    $('#rvWarn').textContent = busy.length ? `${busy.join(', ')} ${busy.length > 1 ? 'are' : 'is'} in use right now.` : '';
+    $('#rvDlg').hidden = false; setTimeout(() => $('#rvName').focus(), 0);
+  }
+  const closeReserve = () => ($('#rvDlg').hidden = true);
+  $('#rvCancel').onclick = closeReserve;
+  $('#rvDlg').addEventListener('click', (e) => { if (e.target.id === 'rvDlg') closeReserve(); });
+  ['rvName', 'rvGame'].forEach((id) => $('#' + id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#rvOk').click(); }));
+  $('#rvOk').onclick = () => {
+    const info = { name: $('#rvName').value.trim(), game: $('#rvGame').value.trim() };
+    if (rvEdit) app.updateReservation(rvEdit.id, { ...info, keys: rvKeys }); else app.reserve(rvKeys, info);
+    closeReserve(); toast(`${rvKeys.length === 1 ? seatLabel(rvKeys[0]) : rvKeys.length + ' seats'} reserved${info.name ? ' for ' + info.name : ''}${info.game ? ' (' + info.game + ')' : ''}.`);
+  };
+  function closeCtx() { $('#ctx').hidden = true; }
+  function openCtx(keys, x, y) {
+    const items = SeatMap.menuFor(app, keys), m = $('#ctx');
+    m.innerHTML = items.map((i) => i.sep ? '<hr>' : i.head ? `<div class="h">${esc(i.head)}</div>` : `<button role="menuitem" class="${i.bold ? 'b' : ''} ${i.danger ? 'd' : ''}" data-id="${i.id}" ${i.disabled ? 'disabled' : ''}>${esc(i.label)}</button>`).join('');
+    m.hidden = false;
+    const r = m.getBoundingClientRect();
+    m.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+    const first = m.querySelector('button:not(:disabled)'); first && first.focus();
+    m.onclick = (e) => { const b = e.target.closest('button[data-id]'); if (!b || b.disabled) return; closeCtx(); runAction(keys, b.dataset.id); };
+  }
+  addEventListener('pointerdown', (e) => { if (!$('#ctx').hidden && !e.target.closest('#ctx')) closeCtx(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCtx(); if (!$('#bkDlg').hidden) closeBook(); if (!$('#rvDlg').hidden) $('#rvDlg').hidden = true; } });
+  addEventListener('blur', closeCtx);
+
+  // ---- Book dialog
+  let dlgKeys = [], dlgMin = 60, dlgCtx = null;
+  function openBook(seats, ctx) {
+    if (!seats.length) return;
+    dlgKeys = seats.map((s) => s.key); dlgMin = 60; dlgCtx = ctx || null;
+    $('#dlgTitle').textContent = (ctx && ctx.resId ? 'Check in · ' : '') + (seats.length === 1 ? `Book ${seats[0].label}` : `Book ${seats.length} seats`);
+    $('#dlgSeats').textContent = seats.length === 1 ? [seats[0].row && seats[0].row.name, seats[0].kind === 'couch' ? 'Couch' : 'PC'].filter(Boolean).join(' · ') : seats.map((s) => s.label).join(', ');
+    $('#dlgMins').innerHTML = MINS.map((m) => `<button type="button" data-m="${m}" class="${m === 60 ? 'on' : ''}">${minLabel(m)}</button>`).join('') + `<input type="number" min="1" id="dlgCustom" placeholder="Other (min)">`;
+    $('#dlgName').value = ctx && ctx.name ? ctx.name : '';
+    const canSell = sellOn && seats.some((s) => s.gizmo);
+    $('#dlgSellWrap').hidden = !canSell; $('#dlgSell').checked = canSell;
+    const gz = seats.filter((s) => s.state === 'gizmo');
+    dlgGz = gz; bookWarn();
+    $('#bkDlg').hidden = false; setTimeout(() => $('#dlgName').focus(), 0);
+  }
+  let dlgGz = [];
+  function bookWarn() {
+    const w = [];
+    if (dlgGz.length) w.push(`${dlgGz.map((s) => s.label).join(', ')} ${dlgGz.length > 1 ? 'are' : 'is'} already in a Gizmo session. The booking will show instead of Gizmo's time.`);
+    if (dlgCtx && dlgCtx.game) w.push(`Playing ${dlgCtx.game}.`);
+    for (const k of dlgKeys) { const c = app.clashes(k).filter((r) => !dlgCtx || r.id !== dlgCtx.resId); if (c.length) w.push(`${seatLabel(k)} is reserved${c[0].name ? ' for ' + c[0].name : ''}; booking it takes it from them.`); }
+    $('#dlgWarn').textContent = w.join(' ');
+  }
+  function closeBook() { $('#bkDlg').hidden = true; }
+  $('#dlgMins').addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (!b) return; dlgMin = +b.dataset.m; $('#dlgCustom').value = ''; $$('#dlgMins button').forEach((x) => x.classList.toggle('on', x === b)); bookWarn(); });
+  $('#dlgMins').addEventListener('input', (e) => { if (e.target.id !== 'dlgCustom') return; const v = Math.round(+e.target.value); if (v > 0) { dlgMin = v; $$('#dlgMins button').forEach((x) => x.classList.remove('on')); } });
+  $('#dlgCancel').onclick = closeBook;
+  $('#bkDlg').addEventListener('click', (e) => { if (e.target.id === 'bkDlg') closeBook(); });
+  $('#dlgName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#dlgOk').click(); });
+  $('#dlgOk').onclick = async () => {
+    const name = $('#dlgName').value.trim(), sell = !$('#dlgSellWrap').hidden && $('#dlgSell').checked, m = dlgMin;
+    const ok = $('#dlgOk'); ok.disabled = true; ok.textContent = sell ? 'Selling…' : 'Booking…';
+    const failed = [];
+    let batch = null; // selling through the Gizmo page: one sale for all the PCs together
+    if (sell && pageSell) {
+      const pcs = dlgKeys.map((k) => SeatMap.info(app, k)).filter((s) => s.pc != null).map((s) => s.pc);
+      if (pcs.length) batch = await (await fetch('/api/gizmo/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pcs, minutes: m, username: name }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+      if (batch && batch.ok && batch.waiting) toast('Gizmo window: check the sale and finish the last step there.');
+    }
+    for (const key of dlgKeys) {
+      const s = SeatMap.info(app, key); let sold = false;
+      if (batch && s.pc != null) { if (batch.ok) sold = true; else failed.push({ s, r: batch }); }
+      else if (sell && !pageSell && s.pc != null) {
+        const r = await (await fetch('/api/gizmo/sell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pc: s.pc, minutes: m, username: name }) })).json().catch(() => ({ ok: false, error: 'No reply' }));
+        if (r.ok) sold = true; else failed.push({ s, r });
+      }
+      if (!failed.find((f) => f.s.key === key)) app.book(key, m, { name, sold, note: dlgCtx && dlgCtx.game ? `Playing ${dlgCtx.game}` : '' });
+    }
+    ok.disabled = false; ok.textContent = 'Book';
+    if (failed.length) {
+      const msg = failed.map(({ s, r }) => `${s.label}: ${r.error || 'refused'}`).join('\n');
+      if (confirm(`Gizmo didn't take the sale for:\n${msg}\n\nBook ${failed.length > 1 ? 'them' : 'it'} in the app only?`)) failed.forEach(({ s }) => app.book(s.key, m, { name, sold: false }));
+    }
+    if (dlgCtx && dlgCtx.resId) app.cancelReservation(dlgCtx.resId); // checked in
+    closeBook();
+    const n = dlgKeys.length - (failed.length);
+    toast(`${dlgKeys.length === 1 ? SeatMap.info(app, dlgKeys[0]).label : dlgKeys.length + ' seats'} booked for ${minLabel(m)}${sell && !failed.length ? ' and sold in Gizmo' : ''}.`);
+  };
+
+  // ---- wiring
+  SeatMap.bind($('#bkMap'), bkSel, { onSelect: () => render(app), onMenu: (keys, x, y) => openCtx(keys, x, y) });
+  // minimise the side panels (remembered on this PC); a minimised panel gives its space to the other
+  const foldKey = 'gs.bkFold';
+  const getFold = () => { try { return JSON.parse(localStorage.getItem(foldKey)) || {}; } catch (e) { return {}; } };
+  function applyFold() {
+    const f = getFold();
+    for (const p of $$('#bkSide .bkpanel')) { const shut = !!f[p.dataset.panel]; p.classList.toggle('shut', shut); const b = $('.fold', p); b.textContent = shut ? '+' : '−'; }
+    $('#bkMapWrap').classList.toggle('noside', !!f.side); $('#bkSideBtn').textContent = f.side ? 'Show side panel' : 'Hide side panel';
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
+  }
+  const setFold = (k) => { const f = getFold(); f[k] = !f[k]; try { localStorage.setItem(foldKey, JSON.stringify(f)); } catch (e) {} applyFold(); };
+  $('#bkSide').addEventListener('click', (e) => { const h = e.target.closest('[data-fold]'); if (!h || (e.target.closest('button') && !e.target.closest('.fold'))) return; setFold(h.dataset.fold); });
+  $('#bkSideBtn').onclick = () => setFold('side');
+  applyFold();
+  $('#bkInfo').addEventListener('click', (e) => { const b = e.target.closest('[data-act2]'); if (b) runAction([...bkSel], b.dataset.act2); });
+  $('#bkList').addEventListener('click', (e) => { const b = e.target.closest('[data-act2]'); if (b) runAction([b.closest('.bk').dataset.key], b.dataset.act2); });
+  $('#bkList').addEventListener('contextmenu', (e) => { const c = e.target.closest('.bk'); if (!c) return; e.preventDefault(); openCtx([c.dataset.key], e.clientX, e.clientY); });
+  function setBkView(v) {
+    bkView = v; $$('#bkView button').forEach((x) => x.classList.toggle('on', x.dataset.v === v)); $('#bkSideBtn').hidden = v !== 'map';
+    $('#bkMapWrap').hidden = v !== 'map'; $('#bkList').hidden = v !== 'list'; $('#bkFilter').hidden = v !== 'list';
+    $('#bkNote').firstChild.textContent = v === 'map' ? 'Right-click a desk or couch and choose ' : 'Right-click a seat or use its buttons. ';
+    render(app);
+  }
+  $('#bkView').onclick = (e) => { const b = e.target.closest('button'); if (b) setBkView(b.dataset.v); };
+  $('#bkFilter').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; bkFilter = b.dataset.f; $$('#bkFilter button').forEach((x) => x.classList.toggle('on', x === b)); render(app); };
+  $('#evOn').onchange = (e) => { const d = JSON.parse(JSON.stringify(app.display || {})); const n = ((d.promo || {}).items || []).length; d.promo = { ...(d.promo || {}), on: e.target.checked }; app.saveDisplay(d); toast(e.target.checked ? (n ? 'Event box is on.' : 'Event box is on, but has no events yet: add one in Design layout > Event box.') : 'Event box is off.'); };
+  $('#grpSeg').onclick = (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; const d = JSON.parse(JSON.stringify(app.display || {})); d.side = { ...(d.side || {}), group: b.dataset.g }; app.saveDisplay(d); toast(`Games list now shows ${b.textContent.toLowerCase()}.`); };
+  $('#bkPublic').onchange = (e) => { const d = JSON.parse(JSON.stringify(app.display || {})); d.timers = { ...(d.timers || {}), app: e.target.checked }; app.saveDisplay(d); };
+
+  // ---- App logo
+  function showAppLogo(rev) { const img = $('#appLogo'); img.onload = () => { img.hidden = false; $('#appMark').hidden = true; }; img.onerror = () => { if (!img.src.includes('app-icon.png')) { img.src = 'app-icon.png'; return; } img.hidden = true; $('#appMark').hidden = false; }; img.src = '/api/applogo?r=' + (rev || 0); }
+  $('#appLogoPick').onclick = () => $('#appLogoFile').click();
+  $('#appLogoFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; await fetch('/api/applogo', { method: 'POST', headers: { 'Content-Type': f.type || 'image/png' }, body: f }); showAppLogo(Date.now()); toast('Logo updated.'); };
+  $('#appLogoClear').onclick = async () => { await fetch('/api/applogo', { method: 'DELETE' }); showAppLogo(Date.now()); };
+  if (GP.Store.served) showAppLogo(0); else { $('#appLogo').src = 'app-icon.png'; $('#appLogo').hidden = false; $('#appMark').hidden = true; }
+
+  // ---- Output
+  let selMon = null;
+  async function buildOutput() {
+    const pv = $('#preview'), ifr = $('iframe', pv);
+    const fit = () => (ifr.style.transform = `scale(${pv.clientWidth / 1920})`); fit(); addEventListener('resize', fit);
+    if (!D) {
+      $('#mons').innerHTML = `<div class="empty">Monitor output works in the desktop app. In a browser, open <b>/output</b> on the screen you want and press F11.</div>`;
+      $('#goLive').disabled = $('#stopLive').disabled = true;
+      $('#editOut').onclick = () => window.open('output.html?edit=1', '_blank');
+      return;
+    }
+    const refresh = async () => {
+      const [mons, st] = await Promise.all([D.displays(), D.outputStatus()]);
+      if (selMon === null) selMon = st.displayId ?? (mons.find((m) => !m.primary) || mons[0]).id;
+      $('#mons').innerHTML = mons.map((m, i) => `<button class="mon ${m.id === selMon ? 'sel' : ''}" data-mon="${m.id}">
+        <svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="32" height="19"/><path d="M12 25h10M17 20v5"/></svg>
+        <span><b>Monitor ${i + 1}${m.primary ? ' · main' : ''}</b><small>${m.bounds.width} × ${m.bounds.height}${st.open && st.displayId === m.id ? ' · showing output' : ''}</small></span></button>`).join('');
+      $('#liveTag').innerHTML = st.open ? `<span class="live">Live</span>` : '';
+    };
+    $('#mons').onclick = (e) => { const b = e.target.closest('[data-mon]'); if (b) { selMon = +b.dataset.mon; refresh(); } };
+    $('#goLive').onclick = async () => { await D.openOutput(selMon); refresh(); toast('Output is live on the chosen monitor.'); };
+    $('#stopLive').onclick = async () => { await D.closeOutput(); refresh(); };
+    $('#editOut').onclick = () => D.editOutput();
+    D.onOutputChanged && D.onOutputChanged(refresh);
+    refresh();
+  }
+
+  // ---- wiring
+  const app = GP.createApp(render);
+  const go = (v) => {
+    view = v;
+    $$('nav button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+    $$('.view').forEach((s) => s.classList.toggle('on', s.dataset.v === v));
+    if (v === 'layout' && !editorBuilt) buildEditor(app);
+    if (v === 'gizmo' && !gizmoBuilt) buildGizmo(app);
+    if (v === 'output') { const pv = $('#preview'); $('iframe', pv).style.transform = `scale(${pv.clientWidth / 1920})`; }
+  };
+  $$('nav button').forEach((b) => (b.onclick = () => go(b.dataset.view)));
+  $('#q').oninput = () => render(app);
+  $('#filter').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; $$('#filter button').forEach((x) => x.classList.toggle('on', x === b)); render(app); };
+  $('#toV1').onclick = () => (D && D.setUI ? D.setUI('v1') : (location.href = 'v1.html'));
+
+  const acts = {
+    rowson: () => app.allRowsOn(), all: () => app.setAll(true), none: () => app.setAll(false),
+    copy: async () => { const t = app.availableText(); try { await navigator.clipboard.writeText(t); toast(`Copied ${t.split('\n').filter(Boolean).length} games.`); } catch { toast('Copy failed.'); } },
+    check: () => showCheck(GP.validate(readEditor())),
+    apply: () => {
+      const r = app.saveLayout(readEditor());
+      if (!r.saved) return showCheck(r.issues.filter((i) => i.level !== 'info'), 'Not applied. Fix the errors below first.');
+      editorBuilt = false; buildEditor(app); toast('Layout applied.'); go('layout');
+      const w = r.issues.filter((i) => i.level === 'warn'); if (w.length) showCheck(w, 'Applied, with these warnings:');
+    },
+    reset: () => { if (confirm('Put every row and game back to the original sheet? PC numbers you typed will be cleared.')) { app.resetLayout(); editorBuilt = false; buildEditor(app); } },
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-act]'); if (a) acts[a.dataset.act]();
+    const g = e.target.closest('[data-goto]'); if (g) go(g.dataset.goto);
+    const gm = e.target.closest('button[data-game]'); if (gm && !gm.disabled) app.toggleGame(gm.dataset.game);
+  });
+  document.addEventListener('change', (e) => { if (e.target.dataset.row) app.toggleRow(e.target.dataset.row, !e.target.checked); });
+
+  app.init();
+  buildOutput();
+  function refreshSell() {
+    GP.Store.getSettings().then((st) => { if (!st || !st.gizmo) return; const z = st.gizmo;
+      pageSell = !!(z.web && z.web.sellOn && window.desktop && window.desktop.gw);
+      app.pageEnd = !!(z.web && z.web.endOn && window.desktop && window.desktop.gw);
+      sellOn = pageSell || !!(z.enabled && z.sell && z.sell.enabled && z.sell.path); render(app); });
+  }
+  refreshSell();
+})();
+</script>
+<script src="updates.js"></script>
+<script>(() => { const u = Updates.mount({ theme: 'v2', badge: document.getElementById('updBtn') }); document.getElementById('appVer').addEventListener('click', () => u.open()); })();</script>
+<script>fetch('/api/version').then(r=>r.json()).then(j=>{if(j.version){document.getElementById('appVer').textContent='· v'+j.version;document.title='AB Live GizSmart '+j.version}}).catch(()=>{})</script>
+</body>
+</html>

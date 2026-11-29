@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB Live GizSmart Output</title>
+<link rel="icon" href="favicon.png">
+<style id="fontfaces"></style>
+<style>
+  :root { --accent:#ff4655; --ok:#2ee59d; --bad:#ff4655; --ink:#f4f6fb; --dim:rgba(244,246,251,.55); --card:rgba(10,12,18,.72); --line:rgba(255,255,255,.12);
+          --fs:1; --side-w:58%; --seat-up:#d8d8d8; --seat-down:#4b4b4b; --seat-use:#f5a623; --seat-edge:#333;
+          --fp1:#4cc4e4; --fp2:#1d5fb4; --fp-head:#ffffff; --fp-text:#ffffff; --hscale:1;
+          --h-ff:"Gibson"; --h-fw:900; --h-fs:normal; --i-ff:"Gibson"; --i-fw:700; --i-fs:italic; --l-ff:"Gibson"; --l-fw:700; --l-fs:normal; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#07080c; color:var(--ink); font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif; }
+  body { font-size: calc(1.55vmin * var(--fs)); }
+  .hf { font-family: var(--h-ff), "Bahnschrift", "Arial Black", sans-serif; font-weight:var(--h-fw); font-style:var(--h-fs); }
+  .if { font-family: var(--i-ff), "Bahnschrift", "Arial Narrow", sans-serif; font-weight:var(--i-fw); font-style:var(--i-fs); }
+  .lf { font-family: var(--l-ff), "Bahnschrift", "Segoe UI", sans-serif; font-weight:var(--l-fw); font-style:var(--l-fs); }
+
+  #bg { position:fixed; inset:0; z-index:0; background:#333; }
+  #bg img { width:100%; height:100%; display:block; }
+  #bg .shade { position:absolute; inset:0; background:#000; opacity:0; }
+  #screen { position:fixed; inset:0; z-index:1; display:flex; }
+  #screen.left { flex-direction:row-reverse; }
+  #stage { position:relative; flex:1; min-width:0; }
+  #smOut { position:absolute; inset:0; --sm-bg:var(--bk-bg, #141820); }
+  #screen.noside #side { display:none; }
+
+  /* ===== games list ===== */
+  #side { width:var(--side-w); flex:none; display:flex; flex-direction:column; min-height:0; position:relative; overflow:hidden; }
+  #list { flex:1; min-height:0; overflow:hidden; column-gap:3em; column-fill:balance; }
+  .cols-1 #list { column-count:1; } .cols-2 #list { column-count:2; } .cols-3 #list { column-count:3; }
+  #logo { position:absolute; display:none; pointer-events:none; }
+  #side.haslogo #logo { display:block; }
+  .sec { break-inside:avoid; }
+  .sec h3 { white-space:nowrap; margin:0; }
+  .gm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition: color .6s, opacity .6s, background .6s; }
+
+  #side.fp { padding:3.2em 3em 2.4em; background:linear-gradient(100deg, var(--fp1), var(--fp2)); color:var(--fp-text); }
+  #side.fp .head { display:none; margin-bottom:1em; }
+  #side.fp.titled .head { display:block; }
+  #side.fp .bar, #side.fp #count, #side.fp .foot { display:none; }
+  #side.fp .kicker { font-size:1.1em; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+  #side.fp #sideTitle { font-size:calc(3.4em * var(--hscale)); line-height:1; text-transform:uppercase; color:var(--fp-head); }
+  #side.fp .sec { margin-bottom:2em; }
+  #side.fp .sec h3 { display:inline-block; margin-bottom:.45em; font-size:calc(3.1em * var(--hscale)); line-height:1.05; text-transform:uppercase; color:var(--fp-head);
+                     border-bottom:.08em solid var(--fp-head); padding-bottom:.04em; }
+  #side.fp .gm { font-size:1.95em; line-height:1.22; text-transform:uppercase; }
+  #side.fp.dash .gm::before { content:'- '; }
+  #side.fp .gm.gone { opacity:.4; text-decoration:line-through; }
+  #side.fp .gm.new { color:#fff7a8; }
+  #side.fp #logo { right:2.5em; bottom:2em; max-width:24%; max-height:24%; }
+
+  #side.dark { padding:2.2em 2em; gap:1em; background:var(--card); border-left:1px solid var(--line); backdrop-filter: blur(14px); }
+  #screen.left #side.dark { border-left:none; border-right:1px solid var(--line); }
+  #side.dark .head { display:flex; align-items:baseline; justify-content:space-between; gap:1em; }
+  #side.dark .kicker { font-size:.8em; letter-spacing:.24em; text-transform:uppercase; color:var(--accent); }
+  #side.dark #sideTitle { font-size:calc(2.3em * var(--hscale)); line-height:1; text-transform:uppercase; margin-top:.15em; }
+  #side.dark #count { font-size:3.2em; line-height:.9; font-variant-numeric:tabular-nums; }
+  #side.dark #count small { display:block; font-size:.28em; letter-spacing:.2em; color:var(--dim); text-align:right; }
+  #side.dark .bar { height:3px; background:linear-gradient(90deg, var(--accent), transparent); }
+  #side.dark .sec { margin-bottom:.9em; }
+  #side.dark .sec h3 { margin-bottom:.25em; font-size:calc(.95em * var(--hscale)); letter-spacing:.2em; text-transform:uppercase; color:var(--accent); }
+  #side.dark .gm { display:flex; align-items:center; gap:.6em; padding:.34em .2em; border-bottom:1px solid var(--line); font-size:1.3em; }
+  #side.dark .gm::before { content:''; width:.42em; height:.42em; background:var(--ok); flex:none; }
+  #side.dark .gm.gone { opacity:.35; text-decoration:line-through; } #side.dark .gm.gone::before { background:var(--bad); }
+  #side.dark .gm.new { background:rgba(46,229,157,.18); }
+  #side.dark .foot { display:flex; justify-content:space-between; color:var(--dim); font-size:.9em; letter-spacing:.08em; }
+  #side.dark #clock { color:var(--ink); font-variant-numeric:tabular-nums; }
+  #side.dark #logo { right:2em; bottom:3.2em; max-width:30%; max-height:18%; }
+  /* dark-panel list on the blue gradient */
+  #side.dark.blue { background:linear-gradient(100deg, var(--fp1), var(--fp2)); border:none; backdrop-filter:none; color:var(--fp-text); --line:rgba(255,255,255,.22); }
+  #side.dark.blue .kicker, #side.dark.blue .sec h3 { color:var(--fp-head); }
+  #side.dark.blue #sideTitle, #side.dark.blue #count { color:var(--fp-text); }
+  #side.dark.blue #count small, #side.dark.blue .foot { color:rgba(255,255,255,.75); }
+  #side.dark.blue .bar { background:linear-gradient(90deg, var(--fp-head), transparent); }
+  #side.dark.blue .gm { border-bottom-color:rgba(255,255,255,.22); }
+  #side.dark.blue .tag { background:rgba(0,0,0,.28); }
+  #side.dark.blue .gm::before { box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+  #side.dark.blue .gm.new { background:rgba(255,255,255,.18); }
+  #side.nocase .gm, #side.nocase .sec h3, #side.nocase #sideTitle { text-transform:none; }
+  .sec h3 .rtag { font-size:.42em; vertical-align:middle; margin-left:.6em; padding:.15em .45em; border:1px solid currentColor; letter-spacing:.08em; opacity:.9; }
+  .sec h3 .rst { font-size:.42em; vertical-align:middle; margin-left:.6em; padding:.2em .55em; background:var(--bad); color:#fff; letter-spacing:.14em; font-style:normal; }
+  .sec .rsub { font-size:.95em; opacity:.7; margin:-.2em 0 .45em; letter-spacing:.06em; font-style:normal; }
+  .sec.rdown h3 { opacity:.55; }
+  .gm .gpcs { opacity:.65; font-size:.8em; }
+  #side.fp .sec .rsub { font-size:1.25em; margin-top:-.3em; }
+  .tag { font-size:.62em; padding:.15em .45em; border:1px solid var(--accent); color:var(--accent); letter-spacing:.08em; margin-left:auto; font-style:normal; }
+
+  /* ===== event box ===== */
+  #sbody { flex:1; min-height:0; display:flex; gap:2.6em; }
+  #sbody > #list { flex:1; min-width:0; }
+  #side.pleft #sbody { flex-direction:row-reverse; }
+  #side.pbelow #sbody { flex-direction:column; gap:1.6em; }
+  #promo { display:none; flex:none; width:var(--promo-w, 34%); min-height:0; overflow:hidden; position:relative; pointer-events:none; color:inherit; }
+  #side.hasp #promo, #screen.pmap #promo { display:flex; }
+  #side.pbelow #promo { width:auto; height:var(--promo-h, 36%); }
+  #screen.pmap #promo { position:absolute; z-index:3; bottom:3%; right:calc(var(--side-w) + 2%); max-height:70%; padding:1.6em 1.8em;
+    background:linear-gradient(100deg, var(--fp1), var(--fp2)); color:var(--fp-text); border-radius:.5em; box-shadow:0 1em 3em rgba(0,0,0,.45); }
+  #screen.pmap.left #promo { right:auto; left:calc(var(--side-w) + 2%); }
+  #screen.pmap.noside #promo { right:2%; }
+  #promo .pin { margin:auto; width:100%; display:flex; flex-direction:column; align-items:center; text-align:center; gap:.5em; transition:opacity .5s; }
+  #promo .pin.fade { opacity:0; }
+  #promo.multi { padding-bottom:1.6em; }
+  #promo.slide .ptrack { display:flex; width:100%; height:100%; }
+  #promo.slide .pin { flex:0 0 100%; margin:0; align-self:center; overflow:hidden; padding:0 .4em; }
+  #promo .pdots { position:absolute; left:0; right:0; bottom:.2em; margin:0; }
+  #promo .ptxt { display:flex; flex-direction:column; align-items:center; gap:.45em; max-width:100%; }
+  #promo .pqrw { display:flex; flex-direction:column; align-items:center; }
+  #side.pbelow #promo .pin { flex-direction:row; justify-content:center; gap:2.5em; }
+  #promo .ptop { font-size:calc(3.1em * var(--hscale)); line-height:1.05; color:var(--fp-head); border-bottom:.08em solid var(--fp-head); padding-bottom:.04em; white-space:nowrap; }
+  #promo .pimg { display:block; max-width:100%; max-height:8em; object-fit:contain; }
+  #promo .pgame { font-size:calc(3.6em * var(--hscale)); line-height:1; color:var(--fp-head); }
+  #promo .ptitle { font-size:calc(3.3em * var(--hscale)); line-height:1; color:var(--fp-head); white-space:nowrap; }
+  #promo .ptext { font-size:1.9em; line-height:1.15; }
+  #promo .pqr { background:#fff; padding:.45em; width:11em; border-radius:.25em; box-shadow:0 .3em 1em rgba(0,0,0,.3); }
+  #promo .pqr svg, #promo .pqr img { display:block; width:100%; height:auto; }
+  #promo .pnote { font-size:.95em; margin-top:.35em; }
+  #promo.up .ptop, #promo.up .ptitle, #promo.up .ptext, #promo.up .pnote, #promo.up .pgame { text-transform:uppercase; }
+  #promo .pdots { display:flex; gap:.4em; justify-content:center; }
+  #promo .pdots i { width:.55em; height:.55em; border-radius:50%; background:currentColor; opacity:.35; } #promo .pdots i.on { opacity:1; }
+  #side.dark #promo .ptop, #side.dark #promo .ptitle, #side.dark #promo .pgame { color:var(--accent); border-color:var(--accent); }
+  #side.dark.blue #promo .ptop, #side.dark.blue #promo .ptitle, #side.dark.blue #promo .pgame { color:var(--fp-head); border-color:var(--fp-head); }
+
+  /* ===== picture events (your own PNG, placed anywhere) ===== */
+  #ovl { position:fixed; inset:0; z-index:4; pointer-events:none; overflow:hidden; }
+  #ovl .ov { position:absolute; transition:opacity .4s; }
+  #ovl .ov img { display:block; width:100%; height:auto; pointer-events:none; user-select:none; }
+  #ovl .ov .ovr { display:none; }
+  body.edit #ovl .ov { pointer-events:auto; cursor:move; outline:1px dashed rgba(255,255,255,.55); outline-offset:2px; }
+  body.edit #ovl .ov.sel { outline:2px solid var(--accent); }
+  body.edit #ovl .ov .ovr { display:block; position:absolute; right:-8px; bottom:-8px; width:16px; height:16px; background:var(--accent); border:2px solid #fff; border-radius:3px; cursor:nwse-resize; }
+  body.edit #ovl .ov.off { opacity:.45; }
+
+  /* ===== seat map grid ===== */
+  #grid { position:absolute; --cell:30px; }
+  .gi { position:absolute; left:calc(var(--cell) * var(--x)); top:calc(var(--cell) * var(--y)); width:calc(var(--cell) * var(--w)); height:calc(var(--cell) * var(--h)); }
+  .seat .rot { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) rotate(var(--r, 0deg)); }
+  .seat svg { display:block; width:100%; height:100%; }
+  .seat .p { fill:var(--c); stroke:var(--seat-edge); stroke-width:1.6; transition: fill .4s; }
+  .seat svg.desk .p { stroke-width:4; } .seat svg.sofa .p { stroke-width:5; }
+  .seat .ln { fill:none; stroke:var(--seat-edge); stroke-width:4; stroke-linecap:round; }
+  .seat .ln.thin { stroke-width:2.5; }
+  .seat .keys { fill:none; stroke:var(--seat-edge); stroke-width:5; stroke-dasharray:6 2; opacity:.45; }
+  .seat.up { --c:var(--seat-up); } .seat.down { --c:var(--seat-down); } .seat.use { --c:var(--seat-use); }
+  .seat b { position:absolute; inset:0; display:grid; place-items:center; padding-top:22%; font: 700 calc(var(--cell) * .26)/1 "Segoe UI", sans-serif; color:#1a1a1a; pointer-events:none; }
+  .seat.down b { color:#999; }
+  .seat .tm, .seat .nm { position:absolute; left:50%; transform:translateX(-50%); z-index:2; white-space:nowrap; pointer-events:none;
+                         font: 700 calc(var(--cell) * .27)/1.15 "Segoe UI", sans-serif; font-variant-numeric:tabular-nums; color:#fff; background:rgba(0,0,0,.78);
+                         padding:.08em .32em; border-radius:.25em; }
+  .seat .tm { bottom:calc(var(--cell) * -.16); }
+  .seat .nm { top:calc(var(--cell) * -.2); background:rgba(255,255,255,.9); color:#111; font-weight:600; max-width:calc(var(--cell) * var(--w) * .98); overflow:hidden; text-overflow:ellipsis; }
+  .seat .tm.soon { background:#ff4655; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.55; } }
+  .lab { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1; color:var(--seat-up); white-space:nowrap;
+         font-size:calc(var(--cell) * .72 * var(--sz, 1)); }
+  .lab small { font-size:.36em; color:var(--accent); letter-spacing:.08em; margin-top:.2em; }
+  .lab.down { color:var(--seat-down); }
+  .scr svg { width:100%; height:100%; display:block; overflow:visible; }
+  .scr span { position:absolute; left:0; right:0; bottom:0; text-align:center; font-size:calc(var(--cell) * .45); letter-spacing:.4em; color:var(--seat-up); opacity:.75; text-transform:uppercase; }
+  /* seat look "like the Bookings screen": outlined tiles in the seat colours, number and timer readable */
+  body.tiles .seat.up { --c:color-mix(in srgb, var(--seat-up) 16%, transparent); --e:var(--seat-up); }
+  body.tiles .seat.use { --c:color-mix(in srgb, var(--seat-use) 30%, transparent); --e:var(--seat-use); }
+  body.tiles .seat.down { --c:color-mix(in srgb, var(--seat-down) 18%, transparent); --e:var(--seat-down); }
+  body.tiles .seat .p { stroke:var(--e); } body.tiles .seat svg.desk .p { stroke-width:3.5; } body.tiles .seat svg.sofa .p { stroke-width:4; }
+  body.tiles .seat .ln, body.tiles .seat .keys { stroke:var(--e); }
+  body.tiles .seat b { color:var(--e); text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  body.tiles .seat.use .tm { background:var(--seat-use); color:#fff; font-size:calc(var(--cell) * .31); }
+  body.tiles .seat .tm.soon { background:#ff4655; }
+  .gi.zone { z-index:0; display:block; }
+  .gi.zone .zl { position:absolute; left:.5em; top:.3em; font-size:calc(var(--cell) * .42 * var(--sz, 1)); font-weight:700; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; pointer-events:none; }
+  .gi.zone.down { filter:grayscale(1) opacity(.55); }
+  .gi.fd, .gi.bar, .seat, .lab, .scr, .leg { z-index:1; }
+  .gi.fd .rot { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) rotate(var(--r, 0deg)); }
+  .gi.fd .fdl { position:absolute; inset:0; display:grid; place-items:center; font-size:calc(var(--cell) * .34); font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.8); letter-spacing:.06em; text-transform:uppercase; pointer-events:none; text-align:center; }
+  .gi .rsz { display:none; position:absolute; right:-6px; bottom:-6px; width:14px; height:14px; background:var(--accent); border:2px solid #fff; border-radius:3px; cursor:nwse-resize; z-index:5; }
+  body.edit.grid .gi.sel .rsz { display:block; }
+  body.edit.grid .gi.zone { outline:1px dashed rgba(255,255,255,.25); }
+  .leg { display:flex; align-items:center; gap:2em; font-size:calc(var(--cell) * .45); color:var(--seat-up); white-space:nowrap; }
+  .leg i { display:inline-block; width:1em; height:1em; vertical-align:-.12em; margin-right:.5em; border-radius:.15em; }
+
+  /* ===== row cards (alternative) ===== */
+  .row { position:absolute; display:flex; flex-direction:column; gap:.6em; padding:1.1em 1.2em; background:var(--card); border:1px solid var(--line); border-top:3px solid var(--ok); backdrop-filter: blur(10px); overflow:hidden; }
+  .row.down { border-top-color:var(--bad); }
+  .row .rt { display:flex; align-items:center; gap:.6em; }
+  .row .rn { font-size:1.7em; text-transform:uppercase; line-height:1; }
+  .row .st { margin-left:auto; font-size:.8em; letter-spacing:.2em; font-weight:700; padding:.3em .6em; background:var(--ok); color:#04120b; }
+  .row.down .st { background:var(--bad); color:#fff; } .row.partial .st { background:#ffb547; color:#1a1000; }
+  .pcs { display:flex; flex-wrap:wrap; gap:.3em; }
+  .pc { min-width:2.1em; padding:.2em .3em; text-align:center; font-size:.85em; font-weight:700; background:rgba(46,229,157,.16); border:1px solid rgba(46,229,157,.6); color:var(--ok); }
+  .pc.down { background:rgba(255,70,85,.15); border-color:rgba(255,70,85,.7); color:var(--bad); }
+  .pc.use { background:rgba(245,166,35,.18); border-color:rgba(245,166,35,.7); color:#f5a623; }
+  .row .games { display:flex; flex-wrap:wrap; gap:.35em; align-content:flex-start; overflow:hidden; flex:1; min-height:0; }
+  .row .games span { padding:.25em .55em; background:rgba(255,255,255,.07); border:1px solid var(--line); white-space:nowrap; }
+  .row .games span.off { opacity:.35; text-decoration:line-through; }
+  .row.down .games, .row.down .pcs { opacity:.35; }
+  .row .rs { display:none; position:absolute; right:0; bottom:0; width:1.4em; height:1.4em; cursor:nwse-resize; background: linear-gradient(135deg, transparent 50%, var(--accent) 50%); }
+  body.edit .row { cursor:move; outline:1px dashed rgba(255,255,255,.45); touch-action:none; } body.edit .row .rs { display:block; }
+  .row.hid { display:none; } body.edit .row.hid { display:flex; opacity:.25; }
+
+  #toast { position:fixed; left:50%; bottom:3vmin; transform:translate(-50%, 250%); z-index:5; padding:.8em 1.4em; font-size:1.3em;
+           background:rgba(10,12,18,.85); border-left:4px solid var(--accent); backdrop-filter: blur(12px); transition: transform .35s; white-space:nowrap; }
+  #toast.show { transform:translate(-50%, 0); }
+
+  /* ===== grid editing ===== */
+  body.edit.grid #grid { background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+                         background-size: var(--cell) var(--cell); outline:1px solid rgba(255,255,255,.25); touch-action:none; }
+  body.edit.grid .gi { outline:1px dashed transparent; }
+  body.edit.grid .gi:hover { outline-color:rgba(255,255,255,.4); }
+  body.edit.grid .gi.sel { outline:2px solid var(--accent); outline-offset:-1px; background:rgba(255,70,85,.12); }
+  body.edit.grid .seat.nopc .p { stroke-dasharray:3 2; }
+  #ghost, #boxsel { position:absolute; pointer-events:none; display:none; z-index:3; }
+  #ghost { background:rgba(255,70,85,.25); outline:1px solid var(--accent); }
+  #ghost.bad { background:rgba(255,255,255,.08); outline-color:#888; }
+  #boxsel { border:1px dashed var(--accent); background:rgba(255,70,85,.08); }
+  #tools { display:none; position:fixed; z-index:11; left:364px; right:12px; top:12px; gap:4px; align-items:center; padding:6px; justify-content:center;
+           background:#11141c; border:1px solid #2a3040; box-shadow:0 12px 40px rgba(0,0,0,.6); font: 13px "Segoe UI", system-ui, sans-serif; color:#e9ecf3; flex-wrap:wrap; }
+  body.edit.grid #tools { display:flex; }
+  #tools button { background:#1f2533; color:#fff; border:1px solid #333b4f; padding:6px 10px; font:inherit; cursor:pointer; display:flex; align-items:center; gap:6px; }
+  #tools button.on { background:var(--accent); border-color:var(--accent); }
+  #tools button kbd { font:10px "Segoe UI"; opacity:.6; }
+  #tools .sep { width:1px; height:24px; background:#2a3040; margin:0 4px; }
+  #tools label { display:flex; align-items:center; gap:5px; color:#aab2c3; }
+  #tools input, #tools select { background:#0b0d13; color:#fff; border:1px solid #2f3647; padding:5px 6px; font:inherit; }
+  #tools input[type=number] { width:62px; } #tools input[type=text] { width:70px; }
+
+  #panel { display:none; position:fixed; z-index:10; top:12px; left:12px; width:340px; max-height:calc(100% - 24px); overflow:auto;
+           background:#11141c; border:1px solid #2a3040; box-shadow:0 20px 60px rgba(0,0,0,.6); font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color:#e9ecf3; }
+  body.edit #panel { display:block; }
+  #panel header { display:flex; align-items:center; gap:8px; padding:10px 12px; background:#171b26; border-bottom:1px solid #2a3040; cursor:move; position:sticky; top:0; z-index:1; }
+  #panel header b { flex:1; letter-spacing:.06em; text-transform:uppercase; font-size:12px; }
+  #panel section { padding:10px 12px; border-bottom:1px solid #222838; display:grid; gap:7px; }
+  #panel h4 { margin:0; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8a93a8; cursor:pointer; user-select:none; }
+  #panel h4::after { content:' −'; } #panel section.shut h4::after { content:' +'; }
+  #panel section.shut > :not(h4) { display:none !important; }
+  #panel label { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+  #panel label > span { color:#c3c9d6; }
+  #panel input[type=text], #panel input[type=number], #panel select { width:170px; background:#0b0d13; color:#fff; border:1px solid #2f3647; padding:5px 7px; font:inherit; }
+  #panel input[type=color] { width:44px; height:26px; border:1px solid #2f3647; background:none; padding:0; }
+  #panel input[type=range] { width:170px; accent-color: var(--accent); }
+  #panel .btns { display:flex; gap:6px; flex-wrap:wrap; }
+  #panel button { background:#1f2533; color:#fff; border:1px solid #333b4f; padding:6px 10px; font:inherit; cursor:pointer; }
+  #panel button:hover { border-color:var(--accent); }
+  #panel button.primary { background:var(--accent); border-color:var(--accent); font-weight:600; }
+  #panel .hint { color:#8a93a8; font-size:12px; margin:0; }
+  #panel .issue { font-size:12px; padding:5px 8px; border-left:3px solid #5aa9ff; background:#0b0d13; color:#c3c9d6; }
+  #panel .issue.error { border-color:#ff4655; } #panel .issue.warn { border-color:#ffb547; }
+  #panel .fontrow { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#c3c9d6; }
+  #panel .fontrow button { padding:2px 8px; }
+  #editBtn { position:fixed; right:10px; top:10px; z-index:9; opacity:0; transition:opacity .2s; background:#11141c; color:#fff; border:1px solid #2a3040; padding:6px 10px; font:12px "Segoe UI", sans-serif; cursor:pointer; }
+  body:not(.edit):hover #editBtn { opacity:.85; }
+  body.locked #editBtn, body.locked #panel, body.locked #tools, body.locked #ghost, body.locked #boxsel { display:none !important; }
+  body.locked #grid { background-image:none !important; outline:none !important; }
+</style>
+</head>
+<body>
+<div id="bg"><div class="shade"></div></div>
+<div id="screen">
+  <div id="stage"></div>
+  <aside id="side">
+    <div class="head">
+      <div><div class="kicker if" id="kicker"></div><div id="sideTitle" class="hf"></div></div>
+      <div id="count" class="hf"></div>
+    </div>
+    <div class="bar"></div>
+    <div id="sbody"><div id="list"></div><div id="promo"></div></div>
+    <div class="foot lf"><span id="brand"></span><span id="clock"></span></div>
+    <img id="logo" alt="">
+  </aside>
+</div>
+<div id="ovl"></div>
+<div id="toast" class="lf"></div>
+<button id="editBtn" title="Edit layout (E)">Edit layout</button>
+
+<div id="tools" role="toolbar" aria-label="Seat map tools">
+  <button data-tool="select" class="on" title="Select and move (V). Shift-click to add, drag on empty space to box-select.">Select <kbd>V</kbd></button>
+  <button data-tool="chair" title="Place PC desks (D). Drag to paint a row.">Desk <kbd>D</kbd></button>
+  <button data-tool="couch" title="Place couches (S)">Couch <kbd>S</kbd></button>
+  <button data-tool="label" title="Place a text label (L), e.g. row numbers">Label <kbd>L</kbd></button>
+  <button data-tool="screen" title="Place the screen arc">Screen</button>
+  <button data-tool="legend" title="Place the colour key">Key</button>
+  <button data-tool="zone" title="Coloured area behind seats (Z). Drag out a box.">Zone <kbd>Z</kbd></button>
+  <button data-tool="frontdesk" title="Front desk / reception counter (F)">Front desk <kbd>F</kbd></button>
+  <button data-tool="barrier" title="Barrier to close off an area (B). Stretch it with the corner handle.">Barrier <kbd>B</kbd></button>
+  <button data-tool="erase" title="Erase (X). Drag to erase several.">Erase <kbd>X</kbd></button>
+  <span class="sep"></span>
+  <label title="Each new seat takes this PC number, then it counts up. Leave blank for no number.">Next PC <input type="number" id="nextPc" min="1"></label>
+  <label title="Which row new seats belong to. Auto uses the PC number.">Row <select id="placeRow"></select></label>
+  <label title="Text for new labels">Text <input type="text" id="labText" placeholder="1"></label>
+  <span class="sep"></span>
+  <button id="rotBtn" title="Rotate selected (R)">Rotate</button>
+  <button id="delBtn" title="Delete selected (Del)">Delete</button>
+  <button id="copyBtn" title="Copy selected (Ctrl+C)">Copy</button>
+  <button id="pasteBtn" title="Paste (Ctrl+V). Desks carry on from the next PC numbers.">Paste</button>
+  <button id="dupBtn" title="Duplicate selected (Ctrl+D)">Duplicate</button>
+  <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+</div>
+
+<div id="panel" role="dialog" aria-label="Output layout">
+  <header id="phead"><b>Output layout</b><button class="primary" id="done">Done</button></header>
+  <section>
+    <h4>Screen layout</h4>
+    <div class="btns"><button id="preDark" title="Dark navy-to-maroon seat map with green (free) / red (in use) / grey (unavailable) seats; dark-style games list on the blue gradient">Preset: AB Live dark</button><button id="preFp" title="Grey seat map with the blue Free Play games list">Preset: Free Play</button><button id="preGz" title="Seats look like the Bookings screen: green free, red Gizmo sessions with their countdown and player name, grey unavailable">Preset: Gizmo look</button></div>
+    <label><span>PC area shows</span><select id="mode"><option value="grid">Seat map</option><option value="cards">Row cards</option></select></label>
+    <label><span>Games list</span><select id="sdSide"><option value="right">Right side</option><option value="left">Left side</option><option value="none">Hidden</option></select></label>
+    <label><span>List width</span><input type="range" id="sdW" min="20" max="75" step="1"></label>
+    <label><span>Text size</span><input type="range" id="stFs" min="0.5" max="1.8" step="0.05"></label>
+    <label><span>Change pop-ups</span><input type="checkbox" id="stToast"></label>
+    <label><span>Accent</span><input type="color" id="stAcc"></label>
+  </section>
+
+  <section data-for="grid">
+    <h4>Seat map</h4>
+    <p class="hint">Pick a tool at the top, then click squares to place. Drag with Desk to lay a whole row; each seat takes the next PC number. Zone: drag out a coloured area behind seats. Ctrl+C / Ctrl+V / Ctrl+D copy, paste and duplicate. With Select, drag seats to move them, Shift-click or drag a box to pick several. Arrow keys nudge, R rotates, Del removes.</p>
+    <label><span>Grid columns</span><input type="number" id="gCols" min="4" max="80"></label>
+    <label><span>Grid rows</span><input type="number" id="gRows" min="4" max="60"></label>
+    <div class="btns"><button id="buildMap">Build from rows</button><button id="clearMap">Clear map</button><button id="zoneRows" title="Adds a coloured zone behind each row. Run it again to redo them.">Colour rows</button></div>
+    <div id="inspector" style="display:grid;gap:7px"></div>
+    <label><span>Free seat</span><input type="color" id="seUp"></label>
+    <label><span>In use</span><input type="color" id="seUse"></label>
+    <label><span>Unavailable</span><input type="color" id="seDown"></label>
+    <label><span>Seat outline</span><input type="color" id="seEdge"></label>
+    <label><span>Seat look</span><select id="seLook"><option value="icons">Filled icons</option><option value="tiles">Outlined, in my colours</option><option value="bookings">Same as the Bookings page</option></select></label>
+    <label><span>PC numbers on live screen</span><input type="checkbox" id="seNum"></label>
+    <div id="mapIssues" style="display:grid;gap:4px"></div>
+  </section>
+
+  <section>
+    <h4>Timers</h4>
+    <label><span>Gizmo session countdowns</span><input type="checkbox" id="tmGizmo"></label>
+    <label><span>Countdowns on app bookings</span><input type="checkbox" id="tmApp"></label>
+    <label><span>Name of who booked</span><input type="checkbox" id="tmNames"></label>
+    <label><span>Flash when under (min)</span><input type="number" id="tmSoon" min="0" max="60"></label>
+    <p class="hint">Booked seats always show as in use on the public screen. These switches only decide whether the time left (and name) show too. Reservations never show here.</p>
+  </section>
+
+  <section data-for="cards" class="shut">
+    <h4>Row cards</h4>
+    <div id="cardRows" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px"></div>
+    <label><span>Show PC numbers</span><input type="checkbox" id="rwPcs"></label>
+    <label><span>Show games in rows</span><input type="checkbox" id="rwGames"></label>
+    <label><span>Panel opacity</span><input type="range" id="rwOp" min="0" max="1" step="0.05"></label>
+    <div class="btns"><button id="autoGrid">Auto-arrange</button></div>
+  </section>
+
+  <section class="shut">
+    <h4>Background (PC area)</h4>
+    <label><span>Type</span><select id="bgMode"><option value="color">Solid colour</option><option value="gradient">Gradient</option><option value="image">Image / photo</option></select></label>
+    <label data-bg="color gradient"><span>Colour</span><input type="color" id="bgC1"></label>
+    <label data-bg="gradient"><span>Colour 2</span><input type="color" id="bgC2"></label>
+    <div data-bg="image" class="btns"><button data-pick="background">Choose image…</button><button data-clear="background">Remove</button></div>
+    <label data-bg="image"><span>Fit</span><select id="bgFit"><option value="cover">Fill screen</option><option value="contain">Fit inside</option><option value="fill">Stretch</option></select></label>
+    <label><span>Darken</span><input type="range" id="bgDim" min="0" max="0.9" step="0.05"></label>
+  </section>
+
+  <section>
+    <h4>Games list</h4>
+    <label><span>Style</span><select id="sdTheme"><option value="fp">Free Play poster</option><option value="dark">Dark panel</option></select></label>
+    <label data-th="dark"><span>Panel background</span><select id="sdPanel"><option value="glass">Dark glass</option><option value="blue">Blue gradient</option></select></label>
+    <label><span>Group</span><select id="sdGroup"><option value="sections">Sections</option><option value="none">A to Z</option><option value="row">Per row</option></select></label>
+    <label data-grp="row"><span>Closed rows</span><select id="sdClosed"><option value="hide">Hide</option><option value="show">Show as closed</option></select></label>
+    <label data-grp="row"><span>Show PC numbers</span><input type="checkbox" id="sdRowPcs"></label>
+    <label><span>Columns</span><select id="sdCols"><option value="0">Auto</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    <label><span>Unavailable games</span><select id="sdGone"><option value="hide">Hide</option><option value="strike">Show crossed out</option></select></label>
+    <label data-th="fp"><span>Colour 1</span><input type="color" id="fp1"></label>
+    <label data-th="fp"><span>Colour 2</span><input type="color" id="fp2"></label>
+    <label data-th="fp"><span>Heading colour</span><input type="color" id="fpHead"></label>
+    <label data-th="fp"><span>Text colour</span><input type="color" id="fpText"></label>
+    <label data-th="fp"><span>Dash before games</span><input type="checkbox" id="fpDash"></label>
+    <label><span>CAPITALS</span><input type="checkbox" id="sdUpper"></label>
+    <label><span>Small heading</span><input type="text" id="sdKick" placeholder="(none)"></label>
+    <label><span>Heading</span><input type="text" id="sdTitle" placeholder="(none)"></label>
+    <label data-th="dark"><span>Footer text</span><input type="text" id="sdBrand"></label>
+    <div class="btns"><button data-pick="logo">Logo…</button><button data-clear="logo">Remove logo</button></div>
+    <p class="hint">Sections and their games are set in the main app under Rows &amp; games.</p>
+  </section>
+
+  <section class="shut" id="promoSec">
+    <h4>Event box</h4>
+    <p class="hint">A box beside the games list for a tournament or event: a heading, the game's logo, sign-up text and a QR code. Add more than one and they take turns. Link a game and the box only shows while that game is available.</p>
+    <label><span>Show event box</span><input type="checkbox" id="prOn"></label>
+    <label><span>Where</span><select id="prWhere"><option value="right">Right of games list</option><option value="left">Left of games list</option><option value="below">Under games list</option><option value="map">Over the seat map</option></select></label>
+    <label><span>Width</span><input type="range" id="prW" min="15" max="60" step="1"></label>
+    <label><span>Several events</span><select id="prAnim"><option value="slide">Carousel (slide across)</option><option value="fade">Fade</option><option value="none">Swap instantly</option></select></label>
+    <label><span>Next one every (seconds)</span><input type="number" id="prSecs" min="3" max="300"></label>
+    <label><span>Editing</span><select id="prPick"></select></label>
+    <div class="btns"><button id="prAdd">Add event</button><button id="prAddImg">Add picture</button><button id="prDel">Remove this one</button><button id="prClean">Clear finished</button></div>
+    <div id="prCard" style="display:grid;gap:7px">
+      <label><span>Show this one</span><input type="checkbox" data-pc="on"></label>
+      <label><span>Type</span><select data-pc="kind"><option value="box">Built for you (text + QR)</option><option value="image">My own picture (PNG)</option></select></label>
+      <div class="btns pimgonly"><button data-pick="promo">Choose picture (PNG / JPG)…</button><button data-clear="promo">Remove picture</button></div>
+      <p class="hint pimgonly">Drag the picture on the screen to place it, drag its red corner to resize. It shows on top of everything, at that spot, on the live screen.</p>
+      <label class="pimgonly"><span>Size</span><input type="range" data-pc="w" min="5" max="100" step="1"></label>
+      <label class="pbox"><span>Top line</span><input type="text" data-pc="top" placeholder="TODAY - 12:30PM"></label>
+      <div class="btns pbox"><button data-pick="promo">Game logo / picture…</button><button data-clear="promo">Remove picture</button></div>
+      <label class="pbox"><span>Big text</span><input type="text" data-pc="title" placeholder="TOURNAMENT"></label>
+      <label class="pbox"><span>Sign-up text</span><input type="text" data-pc="text" placeholder="SIGN UP HERE OR AT THE DESK:"></label>
+      <label class="pbox"><span>QR code link</span><input type="text" data-pc="qr" placeholder="https://… (blank = no QR)"></label>
+      <div class="btns pbox"><button data-pick="promoqr">Use a QR picture instead…</button><button data-clear="promoqr">Remove QR picture</button></div>
+      <label class="pbox"><span>Small print</span><input type="text" data-pc="note" placeholder="*CONTROLLERS PROVIDED"></label>
+      <label><span>Show from</span><input type="datetime-local" data-pc="from"></label>
+      <label><span>Remove at</span><input type="datetime-local" data-pc="until"></label>
+      <div class="btns"><button id="prEnd1">Remove in 1 hour</button><button id="prEndClr">No end time</button></div>
+      <div id="prWhen" class="hint"></div>
+      <label><span>Linked game</span><input type="text" data-pc="game" list="prGames" placeholder="(optional)"></label>
+      <datalist id="prGames"></datalist>
+      <p class="hint pbox">No picture? The linked game's name shows in big letters instead. The QR code is made from the link, or upload one you already have.</p>
+    </div>
+  </section>
+
+  <section>
+    <h4>Fonts</h4>
+    <label><span>Section headings</span><select id="fHead" data-font="head"></select></label>
+    <label><span>Heading size</span><input type="range" id="fHs" min="0.5" max="1.6" step="0.05"></label>
+    <label><span>Game names</span><select id="fItems" data-font="items"></select></label>
+    <label><span>Seat map labels</span><select id="fLabels" data-font="labels"></select></label>
+    <div class="btns"><button id="addFont">Add font…</button></div>
+    <div id="userFonts" style="display:grid;gap:4px"></div>
+    <p class="hint">Gibson is built in. Added fonts (.ttf, .otf, .woff, .woff2) are kept in the app and show up here for every screen.</p>
+  </section>
+  <input type="file" id="assetFile" accept="image/*" hidden>
+  <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" multiple hidden>
+</div>
+
+<script src="core.js"></script>
+<script src="qr.js"></script>
+<script src="seatmap.js"></script>
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const params = new URLSearchParams(location.search);
+  if (params.get('locked') === '1') document.body.classList.add('locked');
+
+  const DEF = {
+    mode: 'grid',
+    bg: { mode: 'color', c1: '#333333', c2: '#1b1b1b', fit: 'cover', dim: 0 },
+    side: { pos: 'right', width: 58, theme: 'fp', kicker: '', title: '', group: 'sections', cols: 0, gone: 'hide', brand: 'AB LIVE',
+            fp1: '#4cc4e4', fp2: '#1d5fb4', head: '#ffffff', text: '#ffffff', dash: true, upper: true, logo: false, panel: 'glass', closedRows: 'show', rowPcs: true },
+    fonts: { head: 'Gibson|900|normal', items: 'Gibson|700|italic', labels: 'Gibson|700|normal', hscale: 1 },
+    seat: { up: '#d8d8d8', use: '#f5a623', down: '#4b4b4b', edge: '#333333', numbers: false, look: 'icons' },
+    timers: { gizmo: true, app: false, names: false, soon: 5 },
+    rowOpts: { pcs: true, games: true, opacity: 0.72 },
+    style: { accent: '#ff4655', fs: 1, toast: true },
+    promo: { on: false, where: 'right', width: 34, secs: 10, anim: 'slide', items: [] },
+    rows: {}, grid: null,
+  };
+  const merge = (d) => {
+    d = d || {};
+    const o = { mode: d.mode === 'cards' ? 'cards' : 'grid', rows: { ...d.rows }, grid: d.grid ? clone(d.grid) : null };
+    for (const k of ['bg', 'side', 'fonts', 'seat', 'timers', 'rowOpts', 'style', 'promo']) o[k] = { ...DEF[k], ...(d[k] || {}) };
+    o.promo.items = clone(Array.isArray(o.promo.items) ? o.promo.items : []);
+    return o;
+  };
+
+  let D = merge(null), app, lastAvail = null, editing = params.get('edit') === '1', shownRev = {}, busy = false, lastRes = null;
+  let fonts = [], fontFamilies = new Set();
+
+  // ================= fonts =================
+  const SYSTEM_FONTS = ['Bahnschrift|700|normal', 'Segoe UI|700|normal', 'Segoe UI|900|normal', 'Arial|700|normal', 'Arial Black|900|normal', 'Impact|400|normal', 'Calibri|700|italic'];
+  async function loadFonts() {
+    try { fonts = await (await fetch('/api/fonts')).json(); } catch { fonts = []; }
+    fontFamilies = new Set(fonts.map((f) => f.family));
+    $('#fontfaces').textContent = fonts.map((f) => `@font-face{font-family:"${f.family.replace(/"/g, '')}";src:url("${f.url}");font-weight:${f.weight};font-style:${f.style};font-display:block;}`).join('\n');
+    fillFontSelects();
+    $('#userFonts').innerHTML = fonts.filter((f) => f.user).map((f) => `<div class="fontrow"><span>${esc(f.label)}</span><button data-delfont="${esc(f.file)}">Remove</button></div>`).join('');
+    if (document.fonts) document.fonts.ready.then(() => fitList());
+    setTimeout(fitList, 400);
+  }
+  function fillFontSelects() {
+    const opts = fonts.map((f) => [`${f.family}|${f.weight}|${f.style}`, f.label]).concat(SYSTEM_FONTS.map((v) => { const [fa, w, s] = v.split('|'); return [v, `${fa}${+w >= 800 ? ' Black' : +w >= 700 ? ' Bold' : ''}${s === 'italic' ? ' Italic' : ''} (Windows)`]; }));
+    for (const sel of $$('[data-font]')) {
+      if (document.activeElement === sel) continue;
+      const cur = D.fonts[sel.dataset.font];
+      sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('') + (opts.some(([v]) => v === cur) ? '' : `<option value="${esc(cur)}">${esc(String(cur).split('|')[0])}</option>`);
+      sel.value = cur;
+    }
+  }
+  function applyFonts() {
+    const r = document.documentElement.style;
+    for (const [k, p] of [['head', 'h'], ['items', 'i'], ['labels', 'l']]) {
+      const [fa, w, s] = String(D.fonts[k] || '').split('|');
+      r.setProperty(`--${p}-ff`, `"${(fa || 'Gibson').replace(/"/g, '')}"`); r.setProperty(`--${p}-fw`, w || 700); r.setProperty(`--${p}-fs`, s || 'normal');
+      if (fa && fonts.length && !fontFamilies.has(fa) && !SYSTEM_FONTS.some((v) => v.startsWith(fa + '|')) && !applyFonts.asked) { applyFonts.asked = true; loadFonts(); }
+    }
+    r.setProperty('--hscale', D.fonts.hscale);
+  }
+
+  // ================= style =================
+  function asset(name, el, rev) {
+    if (shownRev[name] === rev && el.dataset.loaded) return;
+    shownRev[name] = rev; el.dataset.loaded = '1';
+    el.onerror = () => (el.style.visibility = 'hidden'); el.onload = () => (el.style.visibility = '');
+    el.src = `/api/${name}?r=${rev || 0}`;
+  }
+  function applyStyle() {
+    const r = document.documentElement.style, set = (k, v) => r.setProperty(k, v);
+    set('--accent', D.style.accent); set('--fs', D.style.fs); set('--card', `rgba(10,12,18,${D.rowOpts.opacity})`); set('--side-w', D.side.width + '%');
+    set('--seat-up', D.seat.up); set('--seat-use', D.seat.use); set('--seat-down', D.seat.down); set('--seat-edge', D.seat.edge);
+    set('--fp1', D.side.fp1); set('--fp2', D.side.fp2); set('--fp-head', D.side.head); set('--fp-text', D.side.text);
+    applyFonts();
+    const bg = $('#bg');
+    bg.style.background = D.bg.mode === 'gradient' ? `radial-gradient(120% 120% at 0% 0%, ${D.bg.c1}, ${D.bg.c2})` : D.bg.c1;
+    $('.shade', bg).style.opacity = D.bg.dim;
+    let img = $('img', bg);
+    if (D.bg.mode === 'image') { if (!img) { img = document.createElement('img'); img.alt = ''; bg.prepend(img); shownRev.background = null; } asset('background', img, app.bgRev); img.style.objectFit = D.bg.fit; }
+    else if (img) img.remove();
+    const sc = $('#screen'); sc.classList.toggle('left', D.side.pos === 'left'); sc.classList.toggle('noside', D.side.pos === 'none');
+    const side = $('#side'), colCls = [...side.classList].find((c) => c.startsWith('cols-'));
+    side.className = [D.side.theme === 'dark' ? 'dark' : 'fp', D.side.theme === 'dark' && D.side.panel === 'blue' ? 'blue' : '', D.side.dash ? 'dash' : '', D.side.upper ? '' : 'nocase', D.side.kicker || D.side.title ? 'titled' : '',
+      D.side.logo ? 'haslogo' : '', D.side.cols ? 'cols-' + D.side.cols : colCls || 'cols-1'].filter(Boolean).join(' ');
+    $('#kicker').textContent = D.side.kicker; $('#sideTitle').textContent = D.side.title; $('#brand').textContent = D.side.brand;
+    if (D.side.logo) asset('logo', $('#logo'), app.logoRev);
+    document.body.classList.toggle('grid', D.mode === 'grid');
+    document.body.classList.toggle('tiles', D.seat.look === 'tiles');
+    document.documentElement.style.setProperty('--bk-bg', D.seat.look === 'bookings' && D.bg.mode === 'image' ? 'transparent' : '#141820');
+  }
+  function toast(msg) {
+    if (!D.style.toast) return;
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 6000);
+  }
+
+  // ================= seat map grid =================
+  // Desk (top-down: monitor + webcam, stand, cable, keyboard, mouse) and couch (top-down, back away from the screen)
+  const SEAT_SVG = {
+    chair: `<svg class="desk" viewBox="0 0 150 100" preserveAspectRatio="xMidYMid meet">
+      <rect class="p" x="3" y="15" width="144" height="82" rx="9"/>
+      <path class="ln" d="M75 14 V26 M75 26 L40 36 M75 26 L110 36"/>
+      <path class="ln thin" d="M90 14 C92 34 72 36 72 50"/>
+      <rect class="p" x="20" y="6" width="110" height="9" rx="4"/>
+      <rect class="p" x="67" y="1" width="16" height="8" rx="3"/>
+      <rect class="p" x="34" y="50" width="70" height="32" rx="4"/>
+      <path class="keys" d="M39 57.5 H99 M39 65 H99 M39 72.5 H99"/>
+      <rect class="p" x="112" y="55" width="17" height="26" rx="8.5"/>
+      <path class="ln thin" d="M120.5 55 V64"/></svg>`,
+    couch: `<svg class="sofa" viewBox="0 0 260 100" preserveAspectRatio="xMidYMid meet">
+      <rect class="p" x="3" y="4" width="28" height="92" rx="9"/>
+      <rect class="p" x="229" y="4" width="28" height="92" rx="9"/>
+      <rect class="p" x="31" y="4" width="99" height="62" rx="7"/>
+      <rect class="p" x="130" y="4" width="99" height="62" rx="7"/>
+      <rect class="p" x="31" y="66" width="99" height="30" rx="7"/>
+      <rect class="p" x="130" y="66" width="99" height="30" rx="7"/></svg>`,
+  };
+  const SIZE = { chair: [1, 1], couch: [3, 1], label: [1, 1], screen: [16, 2], legend: [10, 1], zone: [1, 1], frontdesk: [4, 2], barrier: [4, 1] };
+  const RESIZABLE = { zone: 1, frontdesk: 1, barrier: 1, screen: 1, legend: 1, label: 1 };
+  const NAMES = { chair: 'Desk', couch: 'Couch', label: 'Label', screen: 'Screen', legend: 'Key', zone: 'Zone', frontdesk: 'Front desk', barrier: 'Barrier' };
+  const isSeat = (i) => i.t === 'chair' || i.t === 'couch';
+  const nid = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  function rowFor(item, res) {
+    const id = item.row || GP.rowOfPc(app.layout, item.pc);
+    return id ? res.rows.find((r) => r.id === id) : null;
+  }
+  // what the public screen is allowed to show for this seat's timer
+  function timerFor(item) {
+    const t = app.timerFor(GP.seatKey(item));
+    if (!t) return null;
+    if (t.src === 'gizmo' && !D.timers.gizmo) return null;
+    if (t.src === 'app' && !D.timers.app && !editing) return null;
+    return t;
+  }
+  function seatState(item, res) {
+    const r = rowFor(item, res);
+    if (r && !r.available) return 'down';
+    const n = item.pc === '' || item.pc == null ? null : +item.pc;
+    if (r && n != null && r.downPcs.includes(n)) return 'down';
+    if (r && n != null && r.usePcs && r.usePcs.includes(n)) return 'use';
+    if (timerFor(item) || app.booking(GP.seatKey(item))) return 'use'; // booked seats always show busy; the countdown is optional
+    return 'up';
+  }
+  function itemHtml(it, res) {
+    const sel = editState.sel.has(it.id) ? ' sel' : '';
+    const pos = `--x:${it.x};--y:${it.y};--w:${it.w};--h:${it.h}`;
+    const rsz = editing && RESIZABLE[it.t] && editState.sel.size === 1 && editState.sel.has(it.id) ? '<i class="rsz" data-rsz></i>' : '';
+    if (it.t === 'zone') {
+      const r = it.row ? res.rows.find((x) => x.id === it.row) : null, d = GP.decorInner(it);
+      return `<div class="gi zone lf${r && !r.available ? ' down' : ''}${sel}" data-iid="${it.id}" style="${pos};--sz:${it.size || 1};${d.style}">${d.html}${rsz}</div>`;
+    }
+    if (it.t === 'frontdesk') {
+      const rot = it.rot || 0, sw = rot % 180 ? it.h : it.w, sh = rot % 180 ? it.w : it.h, d = GP.decorInner({ ...it, text: '' }, { edge: D.seat.edge });
+      const lab = it.text ? `<span class="fdl lf">${esc(it.text)}</span>` : '';
+      return `<div class="gi fd${sel}" data-iid="${it.id}" style="${pos}"><div class="rot" style="--r:${rot}deg;width:calc(var(--cell) * ${sw});height:calc(var(--cell) * ${sh})">${d.html}</div>${lab}${rsz}</div>`;
+    }
+    if (it.t === 'barrier') return `<div class="gi bar${sel}" data-iid="${it.id}" style="${pos}">${GP.decorInner(it).html}${rsz}</div>`;
+    if (isSeat(it)) {
+      const rot = it.rot || 0, sw = rot % 180 ? it.h : it.w, sh = rot % 180 ? it.w : it.h, pad = 0.9;
+      const hasPc = it.pc != null && it.pc !== '', showNum = (editing || D.seat.numbers) && hasPc;
+      const tm = timerFor(it);
+      return `<div class="gi seat ${seatState(it, res)}${hasPc ? '' : ' nopc'}${sel}" data-iid="${it.id}" style="${pos}" title="${hasPc ? 'PC ' + esc(it.pc) : 'No PC number'}">
+        <div class="rot" style="--r:${rot}deg;width:calc(var(--cell) * ${sw - (1 - pad)});height:calc(var(--cell) * ${sh * pad})">${SEAT_SVG[it.t]}</div>${showNum ? `<b>${esc(it.pc)}</b>` : ''}
+        ${tm ? `<i class="tm" data-ends="${tm.endsAt}"></i>` : ''}${tm && tm.name && D.timers.names ? `<i class="nm">${esc(tm.name)}</i>` : ''}</div>`;
+    }
+    if (it.t === 'label') {
+      const r = it.row ? res.rows.find((x) => x.id === it.row) : null;
+      return `<div class="gi lab lf${r && !r.available ? ' down' : ''}${sel}" data-iid="${it.id}" style="${pos};--sz:${it.size || 1}">${esc(it.text)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${rsz}</div>`;
+    }
+    if (it.t === 'screen') return `<div class="gi scr${sel}" data-iid="${it.id}" style="${pos}"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M1 17 Q50 -5 99 17" fill="none" stroke="${D.seat.up}" stroke-linecap="round" style="stroke-width:max(3px,.4vmin)" vector-effect="non-scaling-stroke"/></svg>${it.text ? `<span class="lf">${esc(it.text)}</span>` : ''}${rsz}</div>`;
+    if (it.t === 'legend') return `<div class="gi leg lf${sel}" data-iid="${it.id}" style="${pos}"><span><i style="background:${D.seat.up}"></i>Free</span><span><i style="background:${D.seat.use}"></i>In use</span><span><i style="background:${D.seat.down}"></i>Unavailable</span>${rsz}</div>`;
+    return '';
+  }
+  function renderGrid(res) {
+    if (!D.grid || !Array.isArray(D.grid.items)) D.grid = GP.buildSeatMap(res.rows);
+    const stage = $('#stage');
+    // "Same as the Bookings page": draw the seats with the Bookings page's own renderer (same tiles, colours and states)
+    if (D.seat.look === 'bookings' && !editing && window.SeatMap) {
+      let m = $('#smOut');
+      if (!m) { stage.innerHTML = '<div id="smOut"></div>'; m = $('#smOut'); }
+      app.display = { ...(app.display || {}), grid: D.grid };
+      SeatMap.render(m, app, { theme: 'tiles', public: true, names: !!D.timers.names, times: D.timers.gizmo !== false, appTimes: !!D.timers.app, numbers: true });
+      tickTimers(); return;
+    }
+    if ($('#smOut')) stage.innerHTML = '';
+    let g = $('#grid');
+    if (!g) { stage.innerHTML = `<div id="grid"></div><div id="ghost"></div><div id="boxsel"></div>`; g = $('#grid'); bindGrid(g); }
+    const order = [...D.grid.items.filter((i) => i.t === 'zone'), ...D.grid.items.filter((i) => i.t !== 'zone')];
+    g.innerHTML = order.map((it) => itemHtml(it, res)).join('');
+    sizeGrid(); tickTimers();
+  }
+  function sizeGrid() {
+    const g = $('#grid'); if (!g || !D.grid) return;
+    const st = $('#stage'), m = editing ? 0.94 : 0.94;
+    // while designing, keep the map clear of the settings panel (left) and the toolbar (top)
+    let padL = 0, padT = 0;
+    if (editing) { const sb = st.getBoundingClientRect(), pb = $('#panel').getBoundingClientRect(), tb = $('#tools').getBoundingClientRect();
+      if (pb.width && pb.right > sb.left && pb.left < sb.left + 40) padL = Math.max(0, pb.right - sb.left + 12);
+      if (tb.height) padT = Math.max(0, tb.bottom - sb.top + 10); }
+    const W = Math.max(120, st.clientWidth - padL), H = Math.max(120, st.clientHeight - padT);
+    const cell = Math.max(4, Math.min(W * m / D.grid.cols, H * m / D.grid.rows));
+    g.style.setProperty('--cell', cell + 'px');
+    g.style.width = cell * D.grid.cols + 'px'; g.style.height = cell * D.grid.rows + 'px';
+    g.style.left = padL + (W - cell * D.grid.cols) / 2 + 'px'; g.style.top = padT + (H - cell * D.grid.rows) / 2 + 'px';
+    g.dataset.cell = cell;
+  }
+  // countdowns update every second without redrawing the map
+  function tickTimers() {
+    const now = Date.now(); let expired = false;
+    for (const el of $$('.tm[data-ends]')) {
+      const left = +el.dataset.ends - now;
+      if (left <= 0) { expired = true; el.textContent = '0:00'; continue; }
+      el.textContent = GP.fmtShort(left);
+      el.classList.toggle('soon', left < (D.timers.soon || 0) * 60000);
+    }
+    if (expired && !busy && lastRes) { app.after(false); }
+  }
+  setInterval(tickTimers, 1000);
+
+  // ================= row cards (alternative mode) =================
+  function autoCards(rows) {
+    const n = rows.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3, rws = Math.ceil(n / cols), gap = 2;
+    const w = (100 - gap * (cols + 1)) / cols, h = (100 - gap * (rws + 1)) / rws, out = {};
+    rows.forEach((r, i) => { const c = i % cols, rr = Math.floor(i / cols); out[r.id] = { x: +(gap + c * (w + gap)).toFixed(1), y: +(gap + rr * (h + gap)).toFixed(1), w: +w.toFixed(1), h: +h.toFixed(1), show: true }; });
+    return out;
+  }
+  function renderCards(res) {
+    if (!Object.keys(D.rows).length) D.rows = autoCards(res.rows);
+    const offGames = new Set(res.games.filter((g) => g.status === 'off').map((g) => g.key));
+    const pcState = (r, n) => !r.available || r.downPcs.includes(n) ? 'down' : r.usePcs.includes(n) || timerFor({ pc: n }) || app.booking('pc:' + n) ? 'use' : '';
+    $('#stage').innerHTML = res.rows.map((r) => {
+      const p = D.rows[r.id] || { x: 2, y: 2, w: 30, h: 30, show: true }, partial = r.available && r.pcsDown > 0;
+      const st = !r.available ? (r.manualOff ? 'CLOSED' : 'OFFLINE') : partial ? `${r.pcsUp}/${r.pcs.length} UP` : 'OPEN';
+      return `<div class="row ${r.available ? (partial ? 'partial' : '') : 'down'} ${p.show === false ? 'hid' : ''}" data-card="${r.id}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%">
+        <div class="rt"><span class="rn hf">${esc(r.name)}</span>${r.tag ? `<span class="tag" style="margin-left:0">${esc(r.tag)}</span>` : ''}<span class="st">${st}</span></div>
+        ${D.rowOpts.pcs && r.pcs ? `<div class="pcs">${r.pcs.map((n) => `<span class="pc ${pcState(r, n)}">${n}</span>`).join('')}</div>` : ''}
+        ${D.rowOpts.games ? `<div class="games if">${r.games.map((g) => `<span class="${offGames.has(GP.key(g.name)) ? 'off' : ''}">${esc(g.name)}${g.pcs ? ` <small style="opacity:.6">${esc(g.pcs)}</small>` : ''}</span>`).join('')}</div>` : ''}
+        <div class="rs"></div></div>`;
+    }).join('');
+  }
+
+  // ================= games list =================
+  function renderList(res) {
+    const strike = D.side.gone === 'strike', isOn = (g) => g.status === 'on' || g.status === 'partial';
+    const item = (g, gone, pcs) => `<div class="gm if ${gone ? 'gone' : ''} ${!gone && lastAvail && !lastAvail.has(g.key) ? 'new' : ''}">${esc(g.name)}${pcs && D.side.rowPcs ? `<span class="gpcs"> · ${esc(pcs)}</span>` : ''}${D.side.theme === 'dark' && g.tags.length && D.side.group !== 'row' ? `<span class="tag">${esc(g.tags.join(' '))}</span>` : ''}</div>`;
+    const groups = [];
+    if (D.side.group === 'sections') {
+      const byKey = Object.fromEntries(res.games.map((g) => [g.key, g]));
+      for (const sec of GP.normaliseLayout(app.layout).sections) {
+        const list = [], seen = new Set();
+        for (const n of sec.games) { const g = byKey[GP.key(n)]; if (!g || seen.has(g.key)) continue; seen.add(g.key); if (isOn(g) || strike) list.push([g, !isOn(g)]); }
+        if (list.some(([, gone]) => !gone) || (strike && list.length)) groups.push([sec.name, list]);
+      }
+      const other = res.sections.find((s) => s.id === '__other');
+      if (other) groups.push(['Other', other.games.map((g) => [g, false])]);
+    } else if (D.side.group === 'row') {
+      // one group per row, in the row's own game order; a game on several rows shows under each live row
+      const byKey = Object.fromEntries(res.games.map((g) => [g.key, g]));
+      for (const r of res.rows) {
+        const live = r.available;
+        if (!live && D.side.closedRows !== 'show' && !strike) continue;
+        const gs = [];
+        for (const rg of r.games) {
+          const g = byKey[GP.key(rg.name)]; if (!g) continue;
+          const entry = g.entries.find((e) => e.rowId === r.id);
+          const gone = !live || g.status === 'off' || (entry && !entry.live);
+          if (gone && !strike && live) continue;
+          gs.push([g, gone, rg.pcs]);
+        }
+        if (!gs.length && live) continue;
+        const status = !live ? (r.manualOff ? 'Closed' : 'Offline') : '';
+        const sub = D.side.rowPcs && r.pcs ? `PCs ${GP.compactList(r.pcs)}` : '';
+        groups.push([r.name, live ? gs : (strike ? gs : []), { tag: r.tag, sub, status, down: !live }]);
+      }    } else groups.push(['', res.games.map((g) => [g, !isOn(g)]).filter(([, gone]) => strike || !gone)]);
+    const head = (name, m) => !name ? '' : !m ? `<h3 class="hf">${esc(name)}</h3>`
+      : `<h3 class="hf">${esc(name)}${m.tag ? `<span class="rtag">${esc(m.tag)}</span>` : ''}${m.status ? `<span class="rst">${esc(m.status)}</span>` : ''}</h3>${m.sub ? `<div class="rsub if">${esc(m.sub)}</div>` : ''}`;
+    $('#list').innerHTML = groups.map(([name, gs, m]) => `<div class="sec${m && m.down ? ' rdown' : ''}">${head(name, m)}${gs.map(([g, gone, pcs]) => item(g, gone, pcs)).join('')}</div>`).join('')
+      || `<div class="gm if" style="opacity:.6">No games available right now</div>`;
+    $('#count').innerHTML = `${res.available.length}<small>GAMES</small>`;
+    fitList();
+  }
+  // ================= event box =================
+  let promoIdx = 0, promoAt = Date.now(), promoEdit = 0, promoKey = '', promoSig = '';
+  const qrCache = {};
+  const qrSvg = (t) => qrCache[t] || (qrCache[t] = (() => { try { return makeQR(t); } catch { return ''; } })());
+  const promoHas = (c) => c && (c.top || c.title || c.text || c.qr || c.qrImg || c.img || c.game || c.note);
+  const tms = (v) => { const t = v ? new Date(v).getTime() : NaN; return isNaN(t) ? null : t; };
+  const promoTime = (c, now = Date.now()) => { const a = tms(c.from), b = tms(c.until); return b != null && now >= b ? 'done' : a != null && now < a ? 'later' : 'now'; };
+  function promoCards(res) {
+    const avail = new Set((res ? res.available : []).map((g) => g.key));
+    return D.promo.items.filter((c) => c.kind !== 'image' && c.on !== false && promoHas(c) && promoTime(c) === 'now' && (!c.game || avail.has(GP.key(c.game))));
+  }
+  function pinHtml(c) {
+    const qr = c.qrImg ? `<img src="/api/promoqr-${esc(c.id)}?r=${c.qrImg}" alt="">` : c.qr ? qrSvg(c.qr) : '';
+    return `<div class="pin">
+      <div class="ptxt">
+        ${c.top ? `<div class="ptop hf">${esc(c.top)}</div>` : ''}
+        ${c.img ? `<img class="pimg" src="/api/promo-${esc(c.id)}?r=${c.img}" alt="">` : c.game ? `<div class="pgame hf">${esc(c.game)}</div>` : ''}
+        ${c.title ? `<div class="ptitle hf">${esc(c.title)}</div>` : ''}
+        ${c.text ? `<div class="ptext if">${esc(c.text)}</div>` : ''}
+      </div>
+      ${qr || c.note ? `<div class="pqrw">${qr ? `<div class="pqr">${qr}</div>` : ''}${c.note ? `<div class="pnote if">${esc(c.note)}</div>` : ''}</div>` : ''}
+    </div>`;
+  }
+  const dotsHtml = (n) => n > 1 ? `<div class="pdots">${Array.from({ length: n }, (_, i) => `<i class="${i === promoIdx % n ? 'on' : ''}"></i>`).join('')}</div>` : '';
+  function renderPromo(res) {
+    const P = D.promo, el = $('#promo'), side = $('#side'), sc = $('#screen');
+    let cards = promoCards(res);
+    const ec = editing && P.items[promoEdit] && P.items[promoEdit].kind !== 'image' ? P.items[promoEdit] : null;
+    if (ec) cards = [ec]; // while designing, show the one being edited
+    const where = P.where, show = !!(P.on || ec) && cards.length > 0 && (where === 'map' || D.side.pos !== 'none');
+    side.classList.toggle('hasp', show && where !== 'map'); side.classList.toggle('pleft', where === 'left'); side.classList.toggle('pbelow', where === 'below');
+    sc.classList.toggle('pmap', show && where === 'map');
+    const home = where === 'map' ? sc : $('#sbody'); if (el.parentElement !== home) home.appendChild(el);
+    document.documentElement.style.setProperty('--promo-w', where === 'map' ? P.width + 'vw' : P.width + '%');
+    document.documentElement.style.setProperty('--promo-h', Math.min(60, P.width + 6) + '%');
+    el.classList.toggle('up', !!D.side.upper);
+    promoSig = cards.map((c) => c.id).join(',');
+    if (!show) { el.innerHTML = ''; promoKey = ''; return; }
+    const n = cards.length, slide = P.anim === 'slide' && n > 1;
+    promoIdx %= n;
+    const key = JSON.stringify([cards, slide, slide ? 0 : promoIdx, D.side.upper]);
+    if (key === promoKey && el.firstChild) return; promoKey = key;
+    el.classList.toggle('slide', slide); el.classList.toggle('multi', n > 1);
+    if (slide) el.innerHTML = `<div class="ptrack" style="transform:translateX(${-promoIdx * 100}%)">${cards.map(pinHtml).join('')}${pinHtml(cards[0])}</div>${dotsHtml(n)}`;
+    else el.innerHTML = pinHtml(cards[promoIdx]) + dotsHtml(n);
+    $$('img', el).forEach((im) => im.addEventListener('load', fitPromo));
+    fitPromo();
+  }
+  // picture events: your own PNG, placed and sized anywhere on the screen
+  function overlayItems(res) {
+    const avail = new Set((res ? res.available : []).map((g) => g.key));
+    return D.promo.items.filter((c) => c.kind === 'image' && c.img && (editing
+      ? true
+      : D.promo.on && c.on !== false && promoTime(c) === 'now' && (!c.game || avail.has(GP.key(c.game)))));
+  }
+  function renderOverlays(res) {
+    const box = $('#ovl'); if (!box || ovDrag) return;
+    const list = overlayItems(res), keep = new Set(list.map((c) => c.id));
+    for (const el of [...box.children]) if (!keep.has(el.dataset.ov)) el.remove();
+    for (const c of list) {
+      let el = box.querySelector(`[data-ov="${c.id}"]`);
+      if (!el) { el = document.createElement('div'); el.className = 'ov'; el.dataset.ov = c.id; el.innerHTML = '<img alt=""><i class="ovr"></i>'; box.appendChild(el); }
+      const src = `/api/promo-${c.id}?r=${c.img}`, img = el.firstChild; if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      Object.assign(el.style, { left: (c.x ?? 60) + '%', top: (c.y ?? 55) + '%', width: (c.w ?? 30) + '%' });
+      el.classList.toggle('sel', editing && D.promo.items[promoEdit] === c);
+      el.classList.toggle('off', editing && (c.on === false || promoTime(c) !== 'now'));
+    }
+  }
+  let ovDrag = null;
+  $('#ovl').addEventListener('pointerdown', (e) => {
+    if (!editing) return;
+    const el = e.target.closest('.ov'); if (!el) return;
+    const i = D.promo.items.findIndex((x) => x.id === el.dataset.ov), c = D.promo.items[i]; if (!c) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    promoEdit = i; $('#promoSec').classList.remove('shut'); syncPromo(lastRes); renderOverlays(lastRes);
+    const rs = !!e.target.closest('.ovr'), W = innerWidth, H = innerHeight, sx = e.clientX, sy = e.clientY, c0 = { x: c.x ?? 60, y: c.y ?? 55, w: c.w ?? 30 };
+    ovDrag = { el };
+    const mv = (ev) => {
+      const dx = (ev.clientX - sx) / W * 100, dy = (ev.clientY - sy) / H * 100, r1 = (v) => Math.round(v * 10) / 10;
+      if (rs) c.w = r1(Math.max(4, Math.min(100, c0.w + dx)));
+      else { c.x = r1(Math.max(-c0.w + 3, Math.min(97, c0.x + dx))); c.y = r1(Math.max(-20, Math.min(97, c0.y + dy))); }
+      Object.assign(el.style, { left: c.x + '%', top: c.y + '%', width: c.w + '%' });
+    };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); ovDrag = null; syncPromo(lastRes); save(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+  });
+
+  function fitPromo() {
+    const el = $('#promo'), box = el.getBoundingClientRect(), dots = $('.pdots', el), H = el.clientHeight - (dots ? dots.offsetHeight + 8 : 0);
+    for (const pin of $$('.pin', el)) {
+      const big = () => { if (pin.scrollHeight > H + 1) return true; const pr = pin.getBoundingClientRect();
+        return [...pin.querySelectorAll('.ptop, .ptitle, .pgame, .ptext, .pqr, .pimg')].some((x) => { const r = x.getBoundingClientRect(); return r.left < pr.left - 1 || r.right > pr.right + 1; }); };
+      let lo = 0.15, hi = 1.4; for (let i = 0; i < 10; i++) { const m = (lo + hi) / 2; pin.style.fontSize = m + 'em'; if (big()) hi = m; else lo = m; } pin.style.fontSize = lo + 'em';
+    }
+  }
+  function nextPromo(n) {
+    const el = $('#promo'), track = $('.ptrack', el);
+    promoAt = Date.now();
+    if (track) {
+      promoIdx++; track.style.transition = 'transform .8s cubic-bezier(.6,0,.2,1)'; track.style.transform = `translateX(${-promoIdx * 100}%)`;
+      $$('.pdots i', el).forEach((d, i) => d.classList.toggle('on', i === promoIdx % n));
+      if (promoIdx >= n) setTimeout(() => { promoIdx = 0; track.style.transition = 'none'; track.style.transform = 'translateX(0)'; }, 850);
+      return;
+    }
+    const pin = $('.pin', el);
+    if (D.promo.anim === 'fade' && pin) { pin.classList.add('fade'); setTimeout(() => { promoIdx = (promoIdx + 1) % n; renderPromo(lastRes); }, 500); }
+    else { promoIdx = (promoIdx + 1) % n; renderPromo(lastRes); }
+  }
+  setInterval(() => {
+    if (lastRes && !editing) renderOverlays(lastRes); // pictures coming on / going off by time
+    if (!lastRes || editing) return;
+    // start/end times: re-draw when an event starts or finishes
+    const sig = promoCards(lastRes).map((c) => c.id).join(',');
+    if (D.promo.on && sig !== promoSig) { promoIdx = 0; promoKey = ''; renderPromo(lastRes); fitList(); return; }
+    if (!D.promo.on) return;
+    const n = sig ? sig.split(',').length : 0; if (n < 2) return;
+    if (Date.now() - promoAt >= Math.max(3, D.promo.secs || 10) * 1000) nextPromo(n);
+  }, 1000);
+
+  // biggest text size where nothing is cut off; Auto columns picks the column count that allows the biggest text
+  const over = (el) => {
+    if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) return true;
+    const b = el.getBoundingClientRect();
+    return [...el.querySelectorAll('.gm, .sec, .sec h3')].some((x) => { const r = x.getBoundingClientRect(); return x.scrollWidth > x.clientWidth + 1 || r.bottom > b.bottom + 1 || r.right > b.right + 1; });
+  };
+  function fitTo(L) { let lo = 0.2, hi = 1.6; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; L.style.fontSize = m + 'em'; if (over(L)) hi = m; else lo = m; } L.style.fontSize = lo + 'em'; return lo; }
+  function fitList() {
+    const L = $('#list'), side = $('#side'); if (!L.children.length) return;
+    if (D.side.cols) { fitTo(L); return; }
+    let best = [1, 0];
+    for (const c of [1, 2, 3]) { side.classList.remove('cols-1', 'cols-2', 'cols-3'); side.classList.add('cols-' + c); const f = fitTo(L); if (f > best[1] + 0.02) best = [c, f]; }
+    side.classList.remove('cols-1', 'cols-2', 'cols-3'); side.classList.add('cols-' + best[0]); L.style.fontSize = best[1] + 'em';
+  }
+  addEventListener('resize', () => { fitPromo(); fitList(); sizeGrid(); });
+
+  // ================= main render =================
+  function render(a) {
+    if (busy) return;
+    if (params.get('locked') === '1' && a.display && a.display.screen === 'wait') { location.replace('wait.html?locked=1'); return; }
+    D = merge(a.display);
+    const res = a.view().result; lastRes = res;
+    applyStyle();
+    if (D.mode === 'cards') { $('#grid') && ($('#stage').innerHTML = ''); renderCards(res); } else renderGrid(res);
+    renderPromo(res);
+    renderOverlays(res);
+    renderList(res);
+    const now = new Set(res.available.map((g) => g.key));
+    if (lastAvail) {
+      const gone = res.games.filter((g) => lastAvail.has(g.key) && !now.has(g.key)).map((g) => g.name);
+      const back = res.available.filter((g) => !lastAvail.has(g.key)).map((g) => g.name);
+      const fmt = (x) => x.slice(0, 4).join(', ') + (x.length > 4 ? ` +${x.length - 4}` : ''), parts = [];
+      if (back.length) parts.push(`Now available: ${fmt(back)}`);
+      if (gone.length) parts.push(`Unavailable: ${fmt(gone)}`);
+      if (parts.length) toast(parts.join('   ·   '));
+      setTimeout(() => $$('.gm.new').forEach((e) => e.classList.remove('new')), 5000);
+    }
+    lastAvail = now;
+    if (editing) syncPanel(res);
+  }
+  app = GP.createApp(render);
+  const save = () => app.saveDisplay(clone(D));
+  let saveT; const saveSoon = () => { app.display = clone(D); app.savedAt = Date.now(); clearTimeout(saveT); saveT = setTimeout(save, 300); }; // keep edits if the screen redraws before the save goes out
+
+  // ================= grid editor =================
+  const editState = { tool: 'select', sel: new Set(), undo: [] };
+  const pushUndo = () => { editState.undo.push(JSON.stringify(D.grid)); if (editState.undo.length > 60) editState.undo.shift(); };
+  const items = () => D.grid.items;
+  const byId = (id) => items().find((i) => i.id === id);
+  const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const inside = (r) => r.x >= 0 && r.y >= 0 && r.x + r.w <= D.grid.cols && r.y + r.h <= D.grid.rows;
+  const fits = (r, ignore = new Set()) => inside(r) && (r.t === 'zone' || !items().some((i) => !ignore.has(i.id) && i.t !== 'zone' && hits(i, r)));
+  // things on top win; a zone is picked only where nothing else is (the smallest zone first)
+  const itemAt = (cx, cy) => { const at = items().filter((i) => cx >= i.x && cx < i.x + i.w && cy >= i.y && cy < i.y + i.h);
+    return at.filter((i) => i.t !== 'zone').pop() || at.filter((i) => i.t === 'zone').sort((a, b) => a.w * a.h - b.w * b.h)[0]; };
+  function cellAt(e) { const g = $('#grid'), b = g.getBoundingClientRect(), c = +g.dataset.cell; return { cx: Math.floor((e.clientX - b.left) / c), cy: Math.floor((e.clientY - b.top) / c), fx: (e.clientX - b.left) / c, fy: (e.clientY - b.top) / c }; }
+  function redraw() { renderGrid(lastRes); renderInspector(); renderMapIssues(); }
+  function changed() { redraw(); saveSoon(); }
+
+  function newItem(t, cx, cy) {
+    const [w, h] = SIZE[t], it = { id: nid(), t, x: cx, y: cy, w, h };
+    const pr = $('#placeRow').value;
+    if (isSeat(it)) {
+      const np = $('#nextPc').value.trim(); it.rot = 0; it.pc = np === '' ? null : +np; it.row = pr === 'auto' ? null : pr;
+      if (np !== '') $('#nextPc').value = +np + 1;
+    }
+    if (t === 'label') { it.text = $('#labText').value || '1'; it.row = pr === 'auto' ? null : pr; }
+    if (t === 'screen') it.text = '';
+    if (t === 'frontdesk') { it.rot = 0; it.text = 'Front desk'; it.color = '#8b93a7'; }
+    if (t === 'barrier') { it.color = '#c9a227'; it.belt = '#d33a3a'; it.style = 'belt'; }
+    if (t === 'zone') { it.color = '#3d8bfd'; it.opacity = 0.2; it.text = ''; }
+    return it;
+  }
+  function place(t, cx, cy) {
+    if (t === 'screen' || t === 'legend') {
+      const ex = items().find((i) => i.t === t);
+      if (ex) { if (fits({ ...ex, x: cx, y: cy }, new Set([ex.id]))) { ex.x = cx; ex.y = cy; } return; }
+    }
+    const before = $('#nextPc').value, it = newItem(t, cx, cy);
+    if (fits(it)) items().push(it); else $('#nextPc').value = before;
+  }
+
+  function bindGrid(g) {
+    g.addEventListener('pointermove', (e) => { if (editing && D.mode === 'grid' && !busy) ghost(e); });
+    g.addEventListener('pointerleave', () => ($('#ghost').style.display = 'none'));
+    g.addEventListener('pointerdown', (e) => {
+      if (!editing || D.mode !== 'grid') return;
+      e.preventDefault(); g.setPointerCapture(e.pointerId); busy = true; $('#ghost').style.display = 'none';
+      const t = editState.tool, start = cellAt(e);
+      let moved = false, last = `${start.cx},${start.cy}`, box = null, onMove = () => {};
+      const rh = e.target.closest('[data-rsz]');
+      if (rh) { // drag the corner handle to resize
+        const it = byId(rh.closest('.gi').dataset.iid); let pushed = false;
+        onMove = (ev) => {
+          const c = cellAt(ev); let w = Math.max(1, c.cx - it.x + 1), h = Math.max(1, c.cy - it.y + 1);
+          if (it.t === 'barrier') { if (w >= h) h = 1; else w = 1; }
+          if (w === it.w && h === it.h) return;
+          if (!fits({ ...it, w, h }, new Set([it.id]))) return;
+          if (!pushed) { pushUndo(); pushed = true; }
+          it.w = w; it.h = h; moved = true; renderGrid(lastRes);
+        };
+      } else if (t === 'zone') { // drag out a box
+        pushUndo(); const gh = $('#ghost'), gb = g.getBoundingClientRect(), sb = $('#stage').getBoundingClientRect(), cell = +g.dataset.cell;
+        const rect = (c) => { const x = Math.max(0, Math.min(start.cx, c.cx)), y = Math.max(0, Math.min(start.cy, c.cy)); return { x, y, w: Math.min(D.grid.cols, Math.max(start.cx, c.cx) + 1) - x, h: Math.min(D.grid.rows, Math.max(start.cy, c.cy) + 1) - y }; };
+        const show = (r) => Object.assign(gh.style, { display: 'block', left: gb.left - sb.left + r.x * cell + 'px', top: gb.top - sb.top + r.y * cell + 'px', width: r.w * cell + 'px', height: r.h * cell + 'px' });
+        let cur = rect(start); show(cur); gh.className = '';
+        onMove = (ev) => { cur = rect(cellAt(ev)); show(cur); };
+        moved = true;
+        g.addEventListener('pointerup', () => { gh.style.display = 'none'; const z = { ...newItem('zone', cur.x, cur.y), w: Math.max(1, cur.w), h: Math.max(1, cur.h) }; items().push(z); editState.sel = new Set([z.id]); setTool('select'); redraw(); }, { once: true });
+      } else if (t === 'erase') {
+        pushUndo();
+        const er = (c) => { const it = itemAt(c.cx, c.cy); if (it) { D.grid.items = items().filter((i) => i !== it); editState.sel.delete(it.id); redraw(); } };
+        er(start); onMove = (ev) => er(cellAt(ev));
+      } else if (t !== 'select') {
+        pushUndo(); place(t, start.cx, start.cy); redraw();
+        onMove = (ev) => { if (!isSeat({ t })) return; const c = cellAt(ev), k = `${c.cx},${c.cy}`; if (k !== last) { last = k; place(t, c.cx, c.cy); redraw(); } };
+      } else {
+        const hit = itemAt(start.cx, start.cy);
+        if (hit) {
+          if (e.shiftKey || e.ctrlKey) { editState.sel.has(hit.id) ? editState.sel.delete(hit.id) : editState.sel.add(hit.id); }
+          else if (!editState.sel.has(hit.id)) editState.sel = new Set([hit.id]);
+          const orig = [...editState.sel].map(byId).filter(Boolean).map((i) => ({ i, x: i.x, y: i.y })), ign = new Set(editState.sel);
+          let pushed = false;
+          onMove = (ev) => {
+            const c = cellAt(ev), dx = c.cx - start.cx, dy = c.cy - start.cy; if (!dx && !dy && !moved) return;
+            if (!orig.every(({ i, x, y }) => fits({ ...i, x: x + dx, y: y + dy }, ign))) return;
+            if (!pushed) { pushUndo(); pushed = true; }
+            orig.forEach(({ i, x, y }) => { i.x = x + dx; i.y = y + dy; }); moved = true; redraw();
+          };
+          redraw();
+        } else {
+          if (!e.shiftKey) editState.sel.clear();
+          const bs = $('#boxsel'), gb = g.getBoundingClientRect(), sb = $('#stage').getBoundingClientRect(), c = +g.dataset.cell;
+          onMove = (ev) => {
+            const a = cellAt(ev), x1 = Math.min(start.fx, a.fx), y1 = Math.min(start.fy, a.fy), x2 = Math.max(start.fx, a.fx), y2 = Math.max(start.fy, a.fy);
+            Object.assign(bs.style, { display: 'block', left: gb.left - sb.left + x1 * c + 'px', top: gb.top - sb.top + y1 * c + 'px', width: (x2 - x1) * c + 'px', height: (y2 - y1) * c + 'px' });
+            box = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+          };
+          redraw();
+        }
+      }
+      const onUp = () => {
+        g.removeEventListener('pointermove', onMove); g.removeEventListener('pointerup', onUp); busy = false;
+        if (box) { for (const i of items()) if (i.t === 'zone' ? (i.x >= box.x && i.y >= box.y && i.x + i.w <= box.x + box.w && i.y + i.h <= box.y + box.h) : hits(i, box)) editState.sel.add(i.id); $('#boxsel').style.display = 'none'; redraw(); }
+        if (t !== 'select' || moved) saveSoon();
+      };
+      g.addEventListener('pointermove', onMove); g.addEventListener('pointerup', onUp);
+    });
+  }
+  function ghost(e) {
+    const gh = $('#ghost'), t = editState.tool;
+    if (t === 'select' || t === 'erase') { gh.style.display = 'none'; return; }
+    const g = $('#grid'), c = cellAt(e), cell = +g.dataset.cell, gb = g.getBoundingClientRect(), sb = $('#stage').getBoundingClientRect();
+    const ex = (t === 'screen' || t === 'legend') ? items().find((i) => i.t === t) : null, [w, h] = ex ? [ex.w, ex.h] : SIZE[t];
+    gh.className = fits({ x: c.cx, y: c.cy, w, h }, new Set(ex ? [ex.id] : [])) ? '' : 'bad';
+    Object.assign(gh.style, { display: 'block', left: gb.left - sb.left + c.cx * cell + 'px', top: gb.top - sb.top + c.cy * cell + 'px', width: w * cell + 'px', height: h * cell + 'px' });
+  }
+  function setTool(t) { editState.tool = t; $$('#tools [data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t)); $('#ghost') && ($('#ghost').style.display = 'none'); }
+  $$('#tools [data-tool]').forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+
+  function rotateSel() {
+    const sel = [...editState.sel].map(byId).filter((i) => i && (isSeat(i) || i.t === 'frontdesk' || i.t === 'barrier')); if (!sel.length) return;
+    pushUndo();
+    for (const i of sel) {
+      const nr = { ...i, w: i.h, h: i.w };
+      if (i.w !== i.h && !fits(nr, new Set([i.id]))) continue;
+      if (i.t !== 'barrier') i.rot = ((i.rot || 0) + 90) % 360;
+      if (i.w !== i.h) { i.w = nr.w; i.h = nr.h; }
+    }
+    changed();
+  }
+  function deleteSel() { if (!editState.sel.size) return; pushUndo(); D.grid.items = items().filter((i) => !editState.sel.has(i.id)); editState.sel.clear(); changed(); }
+  function nudge(dx, dy) {
+    const sel = [...editState.sel].map(byId).filter(Boolean); if (!sel.length) return;
+    if (!sel.every((i) => fits({ ...i, x: i.x + dx, y: i.y + dy }, editState.sel))) return;
+    pushUndo(); sel.forEach((i) => { i.x += dx; i.y += dy; }); changed();
+  }
+  function undo() { const s = editState.undo.pop(); if (!s) return; D.grid = JSON.parse(s); editState.sel = new Set([...editState.sel].filter((id) => byId(id))); syncGridInputs(); changed(); }
+  // copy / paste: pasted desks carry on from the highest PC number on the map
+  function copySel() {
+    const sel = [...editState.sel].map(byId).filter((i) => i && i.t !== 'screen' && i.t !== 'legend'); if (!sel.length) { toast('Select something to copy first.'); return false; }
+    editState.clip = clone(sel); try { localStorage.setItem('gizsmart-clip', JSON.stringify(editState.clip)); } catch {}
+    toast(`Copied ${sel.length} item${sel.length > 1 ? 's' : ''}.`); return true;
+  }
+  function pasteClip() {
+    let clip = editState.clip; if (!clip) { try { clip = JSON.parse(localStorage.getItem('gizsmart-clip') || 'null'); } catch {} }
+    if (!clip || !clip.length) return toast('Nothing copied yet. Select something and press Copy (Ctrl+C).');
+    const x0 = Math.min(...clip.map((i) => i.x)), y0 = Math.min(...clip.map((i) => i.y)), bw = Math.max(...clip.map((i) => i.x + i.w)) - x0, bh = Math.max(...clip.map((i) => i.y + i.h)) - y0;
+    const pcs = items().filter((i) => isSeat(i) && i.pc != null && i.pc !== '').map((i) => +i.pc), clipPcs = clip.filter((i) => isSeat(i) && i.pc != null && i.pc !== '').map((i) => +i.pc);
+    const shift = clipPcs.length ? (pcs.length ? Math.max(...pcs) : 0) + 1 - Math.min(...clipPcs) : 0;
+    const make = (dx, dy) => clip.map((i) => { const n = { ...clone(i), id: nid(), x: i.x - x0 + dx, y: i.y - y0 + dy }; if (isSeat(n) && n.pc != null && n.pc !== '') { n.pc = +n.pc + shift; n.row = null; } if (n.t === 'zone') n.auto = false; return n; });
+    const ok = (set) => set.every((n) => fits(n));
+    const tries = [];
+    for (let dy = y0 + bh; dy <= D.grid.rows - bh; dy++) tries.push([x0, dy]);
+    for (let dx = x0 + bw; dx <= D.grid.cols - bw; dx++) tries.push([dx, y0]);
+    for (let dy = 0; dy <= D.grid.rows - bh; dy++) for (let dx = 0; dx <= D.grid.cols - bw; dx++) tries.push([dx, dy]);
+    pushUndo();
+    let set = null; for (const [dx, dy] of tries) { const c = make(dx, dy); if (ok(c)) { set = c; break; } }
+    if (!set) { D.grid.rows = Math.min(60, D.grid.rows + bh + 1); syncGridInputs(); set = make(Math.min(x0, D.grid.cols - bw), D.grid.rows - bh); if (!ok(set)) { editState.undo.pop(); return toast("There's no room for that. Make the grid bigger first."); } }
+    items().push(...set); editState.sel = new Set(set.map((n) => n.id)); changed();
+    toast(`Pasted ${set.length} item${set.length > 1 ? 's' : ''}${shift && clipPcs.length ? `, desks numbered from PC ${Math.min(...clipPcs) + shift}` : ''}. Drag or use the arrow keys to move them.`);
+  }
+  $('#copyBtn').onclick = copySel; $('#pasteBtn').onclick = pasteClip; $('#dupBtn').onclick = () => { if (copySel()) pasteClip(); };
+  $('#zoneRows').onclick = () => { pushUndo(); D.grid = GP.autoZones(D.grid, lastRes.rows); changed(); toast('Each row now has a coloured zone. Click one to change its colour or label.'); };
+  $('#rotBtn').onclick = rotateSel; $('#delBtn').onclick = deleteSel; $('#undoBtn').onclick = undo;
+
+  function rowOptions(cur, autoLabel) {
+    return (autoLabel ? `<option value="auto" ${!cur ? 'selected' : ''}>${autoLabel}</option>` : '') + lastRes.rows.map((r) => `<option value="${r.id}" ${cur === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
+  }
+  function renderInspector() {
+    const box = $('#inspector'); if (!box || !lastRes || box.contains(document.activeElement)) return;
+    const sel = [...editState.sel].map(byId).filter(Boolean);
+    if (!sel.length) { box.innerHTML = ''; return; }
+    const seats = sel.filter(isSeat);
+    if (sel.length === 1) {
+      const i = sel[0];
+      box.innerHTML = `<p class="hint" style="color:#e9ecf3">Selected: <b>${NAMES[i.t] || i.t}</b>${RESIZABLE[i.t] ? ' · pull the red corner to resize' : ''}</p>` +
+        (i.t === 'zone' ? `<label><span>Label</span><input type="text" data-ins="text" value="${esc(i.text || '')}" placeholder="e.g. 18+ AREA"></label>
+          <label><span>Colour</span><input type="color" data-ins="color" value="${esc(i.color || '#3d8bfd')}"></label>
+          <label><span>Strength</span><input type="range" min="0.05" max="0.9" step="0.05" data-ins="opacity" value="${i.opacity ?? 0.2}"></label>
+          <label><span>Outline</span><select data-ins="outline"><option value="solid" ${i.border !== false && !i.dash ? 'selected' : ''}>Solid</option><option value="dash" ${i.dash ? 'selected' : ''}>Dashed</option><option value="none" ${i.border === false ? 'selected' : ''}>None</option></select></label>
+          <label><span>Label size</span><input type="range" min="0.5" max="3" step="0.1" data-ins="size" value="${i.size || 1}"></label>
+          <label><span>Greys out with row</span><select data-ins="row">${rowOptions(i.row, 'None')}</select></label>` : '') +
+        (i.t === 'frontdesk' ? `<label><span>Label</span><input type="text" data-ins="text" value="${esc(i.text || '')}" placeholder="(none)"></label>
+          <label><span>Colour</span><input type="color" data-ins="color" value="${esc(i.color || '#8b93a7')}"></label><p class="hint">R rotates it.</p>` : '') +
+        (i.t === 'barrier' ? `<label><span>Style</span><select data-ins="style"><option value="belt" ${i.style !== 'rope' && i.style !== 'fence' ? 'selected' : ''}>Belt barrier</option><option value="rope" ${i.style === 'rope' ? 'selected' : ''}>Rope</option><option value="fence" ${i.style === 'fence' ? 'selected' : ''}>Fence panel</option></select></label>
+          <label><span>Post colour</span><input type="color" data-ins="color" value="${esc(i.color || '#c9a227')}"></label>
+          <label><span>Belt colour</span><input type="color" data-ins="belt" value="${esc(i.belt || '#d33a3a')}"></label><p class="hint">R turns it; stretch it with the red corner.</p>` : '') +
+        (seats.length ? `<label><span>PC number</span><input type="number" min="1" data-ins="pc" value="${esc(i.pc ?? '')}"></label>
+          <label><span>Seat name</span><input type="text" data-ins="name" value="${esc(i.name || '')}" placeholder="e.g. Couch 2"></label>
+          <label><span>Belongs to row</span><select data-ins="row">${rowOptions(i.row, 'Auto (from PC number)')}</select></label>` : '') +
+        (i.t === 'label' ? `<label><span>Text</span><input type="text" data-ins="text" value="${esc(i.text)}"></label><label><span>Small text</span><input type="text" data-ins="sub" value="${esc(i.sub || '')}" placeholder="e.g. 18+"></label>
+          <label><span>Size</span><input type="range" min="0.4" max="2.5" step="0.1" data-ins="size" value="${i.size || 1}"></label><label><span>Dims with row</span><select data-ins="row">${rowOptions(i.row, 'None')}</select></label>` : '') +
+        (i.t === 'screen' ? `<label><span>Label</span><input type="text" data-ins="text" value="${esc(i.text || '')}" placeholder="(none)"></label>` : '') +
+        (!isSeat(i) && i.t !== 'barrier' ? `<label><span>Width (squares)</span><input type="number" min="1" max="80" data-ins="w" value="${i.w}"></label><label><span>Height (squares)</span><input type="number" min="1" max="20" data-ins="h" value="${i.h}"></label>` : '');
+    } else {
+      box.innerHTML = `<p class="hint" style="color:#e9ecf3"><b>${sel.length}</b> selected${seats.length ? `, ${seats.length} seats` : ''}</p>` +
+        (seats.length ? `<label><span>Number from</span><span style="display:flex;gap:6px"><input type="number" min="1" id="renumFrom" style="width:80px" value="${Math.min(...seats.map((s) => +s.pc || Infinity).filter(isFinite)) || 1}"><button id="renum">Number</button></span></label>
+          <p class="hint">Numbers left to right, then the next line down.</p>
+          <label><span>Set row</span><select id="setRow"><option value="">—</option>${rowOptions(null, 'Auto (from PC number)')}</select></label>` : '');
+      const rn = $('#renum'); if (rn) rn.onclick = () => { pushUndo(); let n = +$('#renumFrom').value || 1; seats.sort((a, b) => a.y - b.y || a.x - b.x).forEach((s) => (s.pc = n++)); changed(); };
+      const sr = $('#setRow'); if (sr) sr.onchange = () => { if (!sr.value) return; pushUndo(); seats.forEach((s) => (s.row = sr.value === 'auto' ? null : sr.value)); changed(); };
+    }
+  }
+  $('#inspector').addEventListener('change', (e) => {
+    const k = e.target.dataset.ins; if (!k) return;
+    const i = byId([...editState.sel][0]); if (!i) return;
+    let v = e.target.value;
+    if (k === 'pc') v = v === '' ? null : +v;
+    if (k === 'row') v = v === 'auto' ? null : v;
+    if (k === 'size' || k === 'opacity') v = +v;
+    if (k === 'outline') { pushUndo(); i.border = v !== 'none'; i.dash = v === 'dash'; e.target.blur(); changed(); return; }
+    if (k === 'w' || k === 'h') { v = Math.max(1, +v || 1); if (!fits({ ...i, [k]: v }, new Set([i.id]))) { e.target.value = i[k]; return; } }
+    pushUndo(); i[k] = v; e.target.blur(); changed();
+  });
+  $('#inspector').addEventListener('input', (e) => { const k = e.target.dataset.ins; if (!['size', 'opacity', 'color', 'belt'].includes(k)) return; const i = byId([...editState.sel][0]); if (i) { i[k] = ['size', 'opacity'].includes(k) ? +e.target.value : e.target.value; renderGrid(lastRes); saveSoon(); } });
+  function renderMapIssues() {
+    const box = $('#mapIssues'); if (!box) return;
+    const iss = GP.validateMap(D, app.layout);
+    box.innerHTML = iss.length ? iss.map((i) => `<div class="issue ${i.level}">${esc(i.msg.replace(/^Seat map: /, ''))}</div>`).join('') : `<div class="issue">Map check: every seat lines up with the rows.</div>`;
+  }
+  $('#buildMap').onclick = () => { if (D.grid && D.grid.items.length && !confirm('Replace the seat map with a fresh one built from the rows?')) return; pushUndo(); D.grid = GP.buildSeatMap(lastRes.rows); editState.sel.clear(); syncGridInputs(); changed(); };
+  $('#clearMap').onclick = () => { if (!confirm('Remove everything from the seat map? (Undo can bring it back.)')) return; pushUndo(); D.grid.items = []; editState.sel.clear(); changed(); };
+  function syncGridInputs() { if (D.grid) { $('#gCols').value = D.grid.cols; $('#gRows').value = D.grid.rows; } }
+  for (const [id, k] of [['gCols', 'cols'], ['gRows', 'rows']]) $('#' + id).addEventListener('change', (e) => {
+    const v = Math.max(4, Math.min(k === 'cols' ? 80 : 60, +e.target.value || 4));
+    const need = Math.max(0, ...items().map((i) => (k === 'cols' ? i.x + i.w : i.y + i.h)));
+    if (v < need) { e.target.value = D.grid[k]; alert(`Some items reach square ${need}. Move them in first, or keep the grid bigger.`); return; }
+    pushUndo(); D.grid[k] = v; changed();
+  });
+
+  // ================= cards drag =================
+  $('#stage').addEventListener('pointerdown', (e) => {
+    if (!editing || D.mode !== 'cards') return;
+    const el = e.target.closest('.row'); if (!el) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId); busy = true;
+    const id = el.dataset.card, rs = !!e.target.closest('.rs'), box = $('#stage').getBoundingClientRect(), p = D.rows[id], p0 = { ...p }, sx = e.clientX, sy = e.clientY, snap = (v) => Math.round(v * 2) / 2;
+    const mv = (ev) => {
+      const dx = (ev.clientX - sx) / box.width * 100, dy = (ev.clientY - sy) / box.height * 100;
+      if (rs) { p.w = Math.max(8, Math.min(100 - p.x, snap(p0.w + dx))); p.h = Math.max(6, Math.min(100 - p.y, snap(p0.h + dy))); }
+      else { p.x = Math.max(0, Math.min(100 - p.w, snap(p0.x + dx))); p.y = Math.max(0, Math.min(100 - p.h, snap(p0.y + dy))); }
+      Object.assign(el.style, { left: p.x + '%', top: p.y + '%', width: p.w + '%', height: p.h + '%' });
+    };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); busy = false; save(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+  });
+
+  // ================= design panel =================
+  const FIELDS = [
+    ['mode', 'mode'], ['sdSide', 'side.pos'], ['sdW', 'side.width', 'num'], ['stFs', 'style.fs', 'num'], ['stToast', 'style.toast', 'check'], ['stAcc', 'style.accent'],
+    ['bgMode', 'bg.mode'], ['bgC1', 'bg.c1'], ['bgC2', 'bg.c2'], ['bgFit', 'bg.fit'], ['bgDim', 'bg.dim', 'num'],
+    ['seUp', 'seat.up'], ['seUse', 'seat.use'], ['seDown', 'seat.down'], ['seEdge', 'seat.edge'], ['seNum', 'seat.numbers', 'check'], ['seLook', 'seat.look'],
+    ['tmGizmo', 'timers.gizmo', 'check'], ['tmApp', 'timers.app', 'check'], ['tmNames', 'timers.names', 'check'], ['tmSoon', 'timers.soon', 'num'],
+    ['rwPcs', 'rowOpts.pcs', 'check'], ['rwGames', 'rowOpts.games', 'check'], ['rwOp', 'rowOpts.opacity', 'num'],
+    ['sdTheme', 'side.theme'], ['sdPanel', 'side.panel'], ['sdGroup', 'side.group'], ['sdClosed', 'side.closedRows'], ['sdRowPcs', 'side.rowPcs', 'check'], ['sdCols', 'side.cols', 'num'], ['sdGone', 'side.gone'],
+    ['fp1', 'side.fp1'], ['fp2', 'side.fp2'], ['fpHead', 'side.head'], ['fpText', 'side.text'], ['fpDash', 'side.dash', 'check'], ['sdUpper', 'side.upper', 'check'],
+    ['sdKick', 'side.kicker'], ['sdTitle', 'side.title'], ['sdBrand', 'side.brand'],
+    ['prOn', 'promo.on', 'check'], ['prWhere', 'promo.where'], ['prW', 'promo.width', 'num'], ['prSecs', 'promo.secs', 'num'], ['prAnim', 'promo.anim'],
+    ['fHead', 'fonts.head'], ['fItems', 'fonts.items'], ['fLabels', 'fonts.labels'], ['fHs', 'fonts.hscale', 'num'],
+  ];
+  const getP = (path) => path.split('.').reduce((o, k) => o[k], D);
+  const setP = (path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], D)[last] = v; };
+  function syncPanel(res) {
+    fillFontSelects();
+    for (const [id, path, kind] of FIELDS) { const el = $('#' + id); if (document.activeElement === el || el.dataset.font) continue; if (kind === 'check') el.checked = !!getP(path); else el.value = getP(path); }
+    $$('[data-bg]').forEach((el) => (el.style.display = el.dataset.bg.split(' ').includes(D.bg.mode) ? '' : 'none'));
+    $$('[data-grp]').forEach((el) => (el.style.display = el.dataset.grp === D.side.group ? '' : 'none'));
+    const blueBg = D.side.theme === 'fp' || D.side.panel === 'blue';
+    $$('[data-th]').forEach((el) => (el.style.display = el.dataset.th === D.side.theme || (el.dataset.th === 'fp' && blueBg && el.querySelector('input[type=color]')) ? '' : 'none'));
+    $$('[data-for]').forEach((el) => el.classList.toggle('shut', el.dataset.for !== D.mode));
+    syncGridInputs();
+    const pr = $('#placeRow'), cur = pr.value || 'auto'; if (document.activeElement !== pr) { pr.innerHTML = rowOptions(null, 'Auto'); pr.value = cur; }
+    $('#cardRows').innerHTML = res.rows.map((r) => `<label style="justify-content:flex-start"><input type="checkbox" data-cardshow="${r.id}" ${D.rows[r.id]?.show === false ? '' : 'checked'}> ${esc(r.name)}</label>`).join('');
+    renderInspector(); renderMapIssues(); syncPromo(res);
+  }
+  const INSTANT = ['seLook', 'prOn', 'prWhere', 'prAnim', 'mode', 'bgMode', 'sdTheme', 'sdPanel', 'sdGroup', 'sdClosed', 'sdRowPcs', 'sdCols', 'sdGone', 'seNum', 'fHead', 'fItems', 'fLabels', 'sdSide', 'tmGizmo', 'tmApp', 'tmNames'];
+  for (const [id, path, kind] of FIELDS) {
+    const el = $('#' + id);
+    el.addEventListener(kind === 'check' || el.tagName === 'SELECT' ? 'change' : 'input', (e) => {
+      setP(path, kind === 'check' ? e.target.checked : kind === 'num' ? +e.target.value : e.target.value);
+      if (INSTANT.includes(id)) { save(); return; }
+      applyStyle(); renderPromo(lastRes); fitList(); sizeGrid(); if (id.startsWith('se')) renderGrid(lastRes); saveSoon();
+    });
+  }
+  $('#preDark').onclick = () => {
+    Object.assign(D.bg, { mode: 'gradient', c1: '#0b0f1a', c2: '#2a0d16', dim: 0 });
+    Object.assign(D.side, { theme: 'dark', panel: 'blue', fp1: '#4cc4e4', fp2: '#1d5fb4', head: '#ffffff', text: '#ffffff', kicker: D.side.kicker || 'Live now', title: D.side.title || 'Available games' });
+    Object.assign(D.seat, { up: '#2ee59d', use: '#ff3b3b', down: '#5a5f6b', edge: '#0b0f1a' });
+    D.style.accent = '#ff4655'; D.rowOpts.opacity = 0.72; save();
+  };
+  $('#preGz').onclick = () => {
+    Object.assign(D.seat, { up: '#2ee59d', use: '#ff3b3b', down: '#8c92a0', edge: '#0b0f1a', look: 'bookings', numbers: true });
+    Object.assign(D.timers, { gizmo: true, app: true, names: true });
+    if (D.bg.mode !== 'image') Object.assign(D.bg, { mode: 'color', c1: '#141820' });
+    save(); toast('Gizmo look: green free, red in use with time left and name, grey unavailable.');
+  };
+  $('#preFp').onclick = () => {
+    Object.assign(D.bg, { mode: 'color', c1: '#333333', c2: '#1b1b1b', dim: 0 });
+    Object.assign(D.side, { theme: 'fp', fp1: '#4cc4e4', fp2: '#1d5fb4', head: '#ffffff', text: '#ffffff' });
+    Object.assign(D.seat, { up: '#d8d8d8', use: '#f5a623', down: '#4b4b4b', edge: '#333333' }); save();
+  };
+  $('#cardRows').addEventListener('change', (e) => { const id = e.target.dataset.cardshow; if (!id) return; D.rows[id] = { ...D.rows[id], show: e.target.checked }; save(); });
+  $('#autoGrid').onclick = () => { const g = autoCards(lastRes.rows.filter((r) => D.rows[r.id]?.show !== false)); for (const id in D.rows) if (!g[id]) g[id] = { ...D.rows[id] }; D.rows = g; save(); };
+  $$('#panel h4').forEach((h) => (h.onclick = () => h.parentElement.classList.toggle('shut')));
+
+  // event box editor
+  const curCard = () => D.promo.items[promoEdit];
+  function syncPromo(res) {
+    const its = D.promo.items; if (promoEdit >= its.length) promoEdit = Math.max(0, its.length - 1);
+    const pk = $('#prPick');
+    if (document.activeElement !== pk) pk.innerHTML = its.length ? its.map((c, i) => `<option value="${i}">${i + 1}. ${c.kind === 'image' ? 'Picture' + (c.img ? '' : ' (no picture yet)') : esc(c.title || c.top || c.game || 'Event')}${c.on === false ? ' (hidden)' : promoTime(c) === 'done' ? ' (finished)' : promoTime(c) === 'later' ? ' (later)' : ''}</option>`).join('') : '<option value="">No events yet</option>';
+    pk.value = its.length ? promoEdit : '';
+    $('#prCard').style.display = its.length ? 'grid' : 'none'; $('#prDel').disabled = !its.length;
+    const c = curCard();
+    const pic = !!(c && c.kind === 'image');
+    $$('#prCard .pbox').forEach((el) => (el.style.display = pic ? 'none' : ''));
+    $$('#prCard .pimgonly').forEach((el) => (el.style.display = pic ? '' : 'none'));
+    if (c) $$('#prCard [data-pc]').forEach((el) => { if (document.activeElement === el) return; const k = el.dataset.pc; if (el.type === 'checkbox') el.checked = c[k] !== false; else if (k === 'kind') el.value = c.kind || 'box'; else if (k === 'w') el.value = c.w ?? 30; else el.value = c[k] || ''; });
+    const fmt = (v) => new Date(v).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('#prWhen').textContent = !c ? '' : promoTime(c) === 'done' ? `Finished ${fmt(c.until)} - no longer on screen.` : promoTime(c) === 'later' ? `Comes on ${fmt(c.from)}${c.until ? `, goes off ${fmt(c.until)}` : ''}.` : c.until ? `On now, goes off by itself ${fmt(c.until)}.` : 'On now, stays up until you remove it.';
+    $('#prClean').disabled = !its.some((x) => promoTime(x) === 'done');
+    $('#prGames').innerHTML = (res ? res.games : []).map((g) => `<option value="${esc(g.name)}">`).join('');
+  }
+  $('#prPick').onchange = (e) => { promoEdit = +e.target.value || 0; promoKey = ''; renderPromo(lastRes); fitList(); syncPromo(lastRes); };
+  $('#prAdd').onclick = () => {
+    D.promo.items.push({ id: Math.random().toString(36).slice(2, 10), on: true, top: 'TODAY - 12:30PM', title: 'TOURNAMENT', text: 'SIGN UP HERE OR AT THE DESK:', qr: '', note: '*CONTROLLERS PROVIDED', game: '', img: 0, qrImg: 0, from: '', until: '' });
+    promoEdit = D.promo.items.length - 1; D.promo.on = true; $('#promoSec').classList.remove('shut'); save();
+  };
+  $('#prAddImg').onclick = () => {
+    D.promo.items.push({ id: Math.random().toString(36).slice(2, 10), kind: 'image', on: true, img: 0, x: 60, y: 55, w: 30, game: '', from: '', until: '' });
+    promoEdit = D.promo.items.length - 1; D.promo.on = true; $('#promoSec').classList.remove('shut'); save();
+    setTimeout(() => { pickFor = 'promo-' + D.promo.items[promoEdit].id; $('#assetFile').click(); }, 50);
+  };
+  $('#prDel').onclick = () => {
+    const c = curCard(); if (!c || !confirm('Remove this event?')) return;
+    for (const k of ['promo', 'promoqr']) fetch(`/api/${k}-${c.id}`, { method: 'DELETE' }).catch(() => {});
+    D.promo.items.splice(promoEdit, 1); promoEdit = Math.max(0, promoEdit - 1); save();
+  };
+  const localIso = (t) => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  $('#prEnd1').onclick = () => { const c = curCard(); if (!c) return; c.until = localIso(Date.now() + 3600e3); save(); };
+  $('#prEndClr').onclick = () => { const c = curCard(); if (!c) return; c.until = ''; save(); };
+  $('#prClean').onclick = () => {
+    const done = D.promo.items.filter((c) => promoTime(c) === 'done'); if (!done.length) return;
+    for (const c of done) for (const k of ['promo', 'promoqr']) fetch(`/api/${k}-${c.id}`, { method: 'DELETE' }).catch(() => {});
+    D.promo.items = D.promo.items.filter((c) => !done.includes(c)); promoEdit = 0; save();
+  };
+  $('#prCard').addEventListener('input', (e) => {
+    const k = e.target.dataset.pc, c = curCard(); if (!k || !c) return;
+    c[k] = e.target.type === 'checkbox' ? e.target.checked : k === 'w' ? +e.target.value : e.target.value;
+    if (k === 'kind' && c.kind === 'image') { c.x = c.x ?? 60; c.y = c.y ?? 55; c.w = c.w ?? 30; }
+    if (k === 'kind') syncPromo(lastRes);
+    renderPromo(lastRes); renderOverlays(lastRes); fitList(); saveSoon();
+  });
+
+  let pickFor = null;
+  $$('[data-pick]').forEach((b) => (b.onclick = () => { pickFor = b.dataset.pick; if (pickFor.startsWith('promo')) { const c = curCard(); if (!c) return; pickFor += '-' + c.id; } $('#assetFile').click(); }));
+  $('#assetFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f || !pickFor) return;
+    if (f.size > 25e6) return alert('That image is over 25 MB. Try a smaller one.');
+    await fetch('/api/' + pickFor, { method: 'POST', headers: { 'Content-Type': f.type || 'image/png' }, body: f });
+    if (pickFor.startsWith('promo')) { const [kind, id] = pickFor.split('-'), c = D.promo.items.find((x) => x.id === id); if (c) c[kind === 'promo' ? 'img' : 'qrImg'] = Date.now(); }
+    else if (pickFor === 'background') { D.bg.mode = 'image'; app.bgRev = Date.now(); } else { D.side.logo = true; app.logoRev = Date.now(); }
+    save();
+  };
+  $$('[data-clear]').forEach((b) => (b.onclick = async () => {
+    if (b.dataset.clear.startsWith('promo')) { const c = curCard(); if (!c) return; await fetch(`/api/${b.dataset.clear}-${c.id}`, { method: 'DELETE' }); c[b.dataset.clear === 'promo' ? 'img' : 'qrImg'] = 0; save(); return; }
+    await fetch('/api/' + b.dataset.clear, { method: 'DELETE' });
+    if (b.dataset.clear === 'background') { D.bg.mode = 'color'; app.bgRev = Date.now(); } else { D.side.logo = false; app.logoRev = Date.now(); }
+    save();
+  }));
+  $('#addFont').onclick = () => $('#fontFile').click();
+  $('#fontFile').onchange = async (e) => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const f of files) {
+      const r = await (await fetch('/api/fonts?name=' + encodeURIComponent(f.name), { method: 'POST', body: f })).json().catch(() => ({ error: 'Upload failed' }));
+      if (r.error) alert(`${f.name}: ${r.error}`);
+    }
+    await loadFonts();
+  };
+  $('#userFonts').addEventListener('click', async (e) => { const b = e.target.closest('[data-delfont]'); if (!b) return; await fetch('/api/fonts/' + encodeURIComponent(b.dataset.delfont), { method: 'DELETE' }); loadFonts(); });
+
+  // ================= edit mode / keys =================
+  const setEdit = (on) => { if (document.body.classList.contains('locked')) on = false; editing = on; document.body.classList.toggle('edit', on); if (!on) editState.sel.clear(); if (lastRes) { if (D.mode === 'grid') renderGrid(lastRes); if (on) syncPanel(lastRes); } sizeGrid(); };
+  $('#done').onclick = () => { setEdit(false); if (window.desktop && params.get('edit') === '1') window.desktop.closeSelf(); };
+  $('#editBtn').onclick = () => setEdit(true);
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input, select, textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'e' && !document.body.classList.contains('locked') && !e.ctrlKey) { setEdit(!editing); return; }
+    if (!editing) return;
+    if (k === 'escape') { if (editState.sel.size) { editState.sel.clear(); redraw(); } else setEdit(false); return; }
+    if (D.mode !== 'grid') return;
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); editState.sel = new Set(items().map((i) => i.id)); redraw(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); copySel(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); pasteClip(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); if (copySel()) pasteClip(); return; }
+    const tools = { v: 'select', d: 'chair', c: 'chair', s: 'couch', l: 'label', x: 'erase', z: 'zone', f: 'frontdesk', b: 'barrier' };
+    if (tools[k] && !e.ctrlKey) { setTool(tools[k]); return; }
+    if (k === 'r') rotateSel();
+    if (k === 'delete' || k === 'backspace') { e.preventDefault(); deleteSel(); }
+    const ar = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+    if (ar) { e.preventDefault(); nudge(...ar); }
+  });
+  $('#phead').addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const p = $('#panel'), r = p.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+    const mv = (ev) => { p.style.left = Math.max(0, ev.clientX - ox) + 'px'; p.style.top = Math.max(0, ev.clientY - oy) + 'px'; };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); sizeGrid(); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  });
+
+  const tick = () => ($('#clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+  tick(); setInterval(tick, 10000);
+  setInterval(loadFonts, 60000);
+  loadFonts().then(() => app.init()).then(() => { setEdit(editing); fitList(); });
+})();
+</script>
+</body>
+</html>
