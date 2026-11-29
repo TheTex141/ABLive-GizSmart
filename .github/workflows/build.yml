@@ -1,10 +1,11 @@
 name: Build AB Live GizSmart
-# Builds the Windows installer and portable .exe.
-# Run it from the Actions tab (Build AB Live GizSmart -> Run workflow) to get the files as downloads,
-# or push a version tag like v1.9.0 to also publish them on the Releases page. The app's in-app updater
-# reads that Releases page (installer + latest.yml).
+# Builds the Windows installer + portable .exe and a universal macOS .dmg (Apple Silicon + Intel in one).
+# Every push to main builds. If package.json has a version with no release yet,
+# the installers are published as a GitHub Release tagged v<version>; installed copies of GizSmart
+# pick it up from there (in-app updates read the release's latest.yml).
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -13,12 +14,22 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      # Signing turns on automatically once these repo secrets exist (see SIGNING.md)
+      MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+      WIN_CERT_PFX: ${{ secrets.WIN_CERT_PFX }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
+      - run: npm test
+
       # The Gibson font files are licensed, so they're not in the public repo. If they're saved as the
       # GIZSMART_FONTS_ZIP_BASE64 secret (a zip of the .ttf files, base64), they go back into the app here.
       - name: Add licensed fonts (optional)
@@ -28,34 +39,75 @@ jobs:
         run: |
           if [ -z "$FONTS" ]; then echo "No fonts secret saved: building without Gibson (the app falls back to Bahnschrift / Segoe UI)."; exit 0; fi
           echo "$FONTS" | base64 -d > fonts.zip && unzip -o -j fonts.zip '*.ttf' -d public/fonts && rm fonts.zip && ls public/fonts
-      - run: npm test
-      # Signing is automatic once a certificate is saved as repository secrets
-      # (Settings -> Secrets and variables -> Actions). Without it the app is built unsigned.
-      - name: Build Windows (installer + portable)
-        shell: bash
+
+      - name: Build macOS (unsigned)
+        if: runner.os == 'macOS' && env.MAC_CERT_P12 == ''
+        run: npm run dist:mac
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Build macOS (signed + notarised)
+        if: runner.os == 'macOS' && env.MAC_CERT_P12 != ''
+        run: npm run dist:mac
         env:
-          WIN_CSC_LINK: ${{ secrets.WIN_CERT_PFX_BASE64 }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CERT_PASSWORD }}
-        run: |
-          if [ -z "$WIN_CSC_LINK" ]; then unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD; echo "No Windows certificate saved: building unsigned."; else echo "Signing with the saved Windows certificate."; fi
-          npm run dist:win
+          CSC_LINK: ${{ secrets.MAC_CERT_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Build Windows (unsigned)
+        if: runner.os == 'Windows' && env.WIN_CERT_PFX == ''
+        run: npm run dist:win
+      - name: Build Windows (signed)
+        if: runner.os == 'Windows' && env.WIN_CERT_PFX != ''
+        run: npm run dist:win
+        env:
+          CSC_LINK: ${{ secrets.WIN_CERT_PFX }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CERT_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
-          name: AB-Live-GizSmart-Windows
+          name: GizSmart-${{ runner.os }}
           path: |
+            dist/*.dmg
             dist/*.exe
             dist/latest*.yml
             dist/*.blockmap
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Work out version
+        id: v
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          echo "tag=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "$V" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+          echo "Version $V"
       - uses: actions/download-artifact@v4
+        if: steps.v.outputs.exists == 'false'
         with: { path: out, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
+        if: steps.v.outputs.exists == 'false'
         with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: AB Live GizSmart ${{ steps.v.outputs.tag }}
           files: out/*
           generate_release_notes: true
+          body: |
+            ## Download
+            | Platform | File |
+            |---|---|
+            | Windows — installer (updates itself) | `…-win-x64.exe` |
+            | Windows — portable (no install) | `…-win-portable.exe` |
+            | Mac — any (Apple Silicon or Intel) | `…-mac-universal.dmg` |
+
+            Already have GizSmart installed with the installer? It finds this version by itself and installs it when you close the app (or press **Restart to update**). See CHANGELOG.md for what's new.
+
+            **If this build isn't signed yet:**
+            - **Chrome** – Downloads → click the file → **Keep**.
+            - **Windows** – SmartScreen → **More info → Run anyway**.
+            - **Mac** – open it once, click Done, then System Settings → Privacy & Security → **Open Anyway**. Or run `xattr -cr "/Applications/AB Live GizSmart.app"` in Terminal.

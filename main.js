@@ -222,7 +222,8 @@ ipcMain.handle('update:settings', (_, patch) => { if (patch && typeof patch === 
 
 app.whenReady().then(async () => {
   updater.init({ settings: () => prefs().updates || {}, log: (m) => console.log('[update]', m) });
-  Menu.setApplicationMenu(null);
+  // Windows: no menu bar. Mac: the standard app / edit / window menus, so Cmd+Q, Cmd+C / V and Cmd+W work.
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
   let r;
   try { r = await start({ dataDir: app.getPath('userData'), port: 4848 }); }
   catch { r = await start({ dataDir: app.getPath('userData'), port: 0 }); } // 4848 busy: pick any free port

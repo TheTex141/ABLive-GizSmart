@@ -1,7 +1,7 @@
 {
   "name": "ablive-gizsmart",
   "productName": "AB Live GizSmart",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Game availability, seat map output and bookings for Gizmo venues",
   "author": "AB LIVE",
   "main": "main.js",
@@ -9,8 +9,9 @@
     "start": "electron .",
     "server": "node server.js",
     "test": "node test/check.js",
-    "dist": "electron-builder --win nsis portable --publish never",
-    "dist:win": "electron-builder --win nsis portable --x64 --publish never"
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:mac": "electron-builder --mac --universal --publish never",
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
   },
   "devDependencies": {
     "electron": "33.2.1",
@@ -59,7 +60,28 @@
         "owner": "TheTex141",
         "repo": "ABLive-GizSmart"
       }
-    ]
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "AB-Live-GizSmart-${version}-mac-universal.${ext}",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "mergeASARs": false,
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "GizSmart reads your Gizmo server on the local network and serves the live screen and wait times page to other devices."
+      }
+    }
   },
   "dependencies": {
     "electron-updater": "^6.6.2"
