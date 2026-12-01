@@ -31,7 +31,7 @@
 /* AB LIVE wordmark: "AB" + red italic LIVE tag, product name under it */
 .wordmark { display:flex; align-items:center; gap:10px; }
 .wm-top { display:flex; align-items:center; gap:6px; font-family:var(--display); font-weight:800; font-size:26px; line-height:1; letter-spacing:.02em; color:#F2F2F2; }
-.wm-live { display:block; padding:3px 6px 2px; border-radius:3px; background:var(--ab-red); color:#fff; font-style:italic; font-size:19px; line-height:1; }
+.wm-live { display:block; border-radius:3px; background:var(--ab-red); color:#fff; font-style:italic; font-size:19px; line-height:1; letter-spacing:.03em; padding:.1em .425em .2em .395em; /* optically centred (true italic) */ }
 .wm-tag { display:block; font-family:var(--display); font-weight:600; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--ab-muted); margin-top:3px; }
 .ver { font:500 11px var(--mono); color:var(--ab-dim); border:1px solid var(--ab-line2); border-radius:3px; padding:2px 6px; align-self:center; cursor:pointer; }
 .ver:hover { color:#fff; border-color:var(--ab-line3); }
