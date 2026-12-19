@@ -78,8 +78,8 @@ Some extra controls:
 
 ## Updates
 GizSmart checks this repo's [Releases page](https://github.com/TheTex141/ABLive-GizSmart/releases) when it starts and every 6 hours. Click the version number (top left) to check now, or to turn automatic checks and downloads off.
-- **Windows installer:** downloads the new version in the background and installs it **when you close GizSmart**, or straight away with **Restart to update**. It never restarts on its own, so it can't interrupt the venue. Settings, layout, bookings and fonts are kept.
-- **Windows portable and Mac:** these show that a new version is out and open the right download with one click.
+- New versions download in the background on **Windows (installer), Windows portable and Mac**, then install **when you close GizSmart**, or straight away with **Restart to update**. It never restarts on its own, so it can't interrupt the venue. Settings, layout, bookings and fonts are kept.
+- The Mac app has to be in a folder it can write to (Applications) to update itself.
 
 ## Design and fonts
 GizSmart uses the **AB LIVE design pack**, the same as AB LIVE HUD and RouteBridge:
@@ -103,7 +103,7 @@ npm run dist:mac   # universal .dmg (on a Mac)
 
 | Platform | File | Runs on |
 |---|---|---|
-| Windows | `…-win-x64.exe` (installer, updates itself) or `…-win-portable.exe` | Windows 10/11, 64-bit |
+| Windows | `…-win-x64.exe` (installer) or `…-win-portable.exe` | Windows 10/11, 64-bit |
 | macOS | `…-mac-universal.dmg` | Every Mac: Apple Silicon and Intel |
 
 Settings, layout and bookings are saved in `%APPDATA%\AB Live GizSmart` on Windows and `~/Library/Application Support/AB Live GizSmart` on a Mac.

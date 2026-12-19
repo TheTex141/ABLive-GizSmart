@@ -45,7 +45,7 @@
       switch (s.status) {
         case 'checking': return 'Checking for a new version...';
         case 'none': return `You have the newest version.${s.checkedAt ? ` Checked ${new Date(s.checkedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : ''}`;
-        case 'available': return s.mode === 'install' ? `Version ${esc(s.latest)} is out.` : `Version ${esc(s.latest)} is out. ${s.kind === 'Windows portable' ? 'The portable version can\'t update itself: download the new .exe and use it instead of this one.' : ''}`;
+        case 'available': return s.mode === 'install' ? `Version ${esc(s.latest)} is out.` : `Version ${esc(s.latest)} is out. `;
         case 'downloading': return `Downloading version ${esc(s.latest)}... ${s.percent || 0}%`;
         case 'ready': return `Version ${esc(s.latest)} is downloaded. It installs by itself when you close GizSmart, or press Restart &amp; update now.`;
         case 'error': return `Couldn't update: ${esc(s.error)}`;

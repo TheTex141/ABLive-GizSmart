@@ -10,7 +10,7 @@ let failed = 0;
 const ok = (cond, what) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${what}`); if (!cond) failed++; };
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-const js = ['main.js', 'preload.js', 'server.js', 'updater.js', 'gizmo-agent.js', 'gizmoweb-driver.js'].map((f) => path.join(root, f))
+const js = ['main.js', 'preload.js', 'server.js', 'updater.js', 'update-install.js', 'gizmo-agent.js', 'gizmoweb-driver.js'].map((f) => path.join(root, f))
   .concat(walk(path.join(root, 'public')).filter((f) => f.endsWith('.js')));
 let bad = 0;
 for (const f of js) { try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); } catch (e) { bad++; console.log(String(e.stderr || e.message)); } }
