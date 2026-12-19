@@ -1,5 +1,7 @@
 # AB Live GizSmart
 
+> 🌐 **ablive.tech/software/gizsmart** · [Product page](https://ablive.tech/software/gizsmart/) · part of [AB LIVE Software](https://ablive.tech/software/) by [Alex Bloch](https://ablive.tech/)
+
 GizSmart is the booking and game-availability app for **Gizmo** venues, on Windows and macOS.
 - You choose which games are on offer, row by row. When a row of PCs goes down, its games come off the list. A game that's on several rows stays on until all of them are down.
 - It drives a **live screen** on any monitor: your seat map, the games list, event banners and wait times.
