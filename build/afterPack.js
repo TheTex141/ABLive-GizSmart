@@ -2,7 +2,15 @@
 // doesn't need electron-builder's code-signing helper (which needs admin rights or
 // Windows Developer Mode to unpack, and is why the first build attempt used to fail).
 const path = require('path');
+const { execFileSync } = require('child_process');
 module.exports = async (ctx) => {
+  // Mac without a Developer ID: seal the finished universal app with a free local signature, as the other AB LIVE apps do.
+  if (ctx.electronPlatformName === 'darwin') {
+    if (process.env.CSC_LINK || /-temp$/.test(ctx.appOutDir)) return;
+    const app = path.join(ctx.appOutDir, `${ctx.packager.appInfo.productFilename}.app`);
+    execFileSync('codesign', ['--force', '--deep', '--sign', '-', '--entitlements', path.join(__dirname, 'entitlements.mac.plist'), app], { stdio: 'inherit' });
+    return;
+  }
   if (ctx.electronPlatformName !== 'win32') return;
   const pkg = ctx.packager.appInfo;
   const exe = path.join(ctx.appOutDir, `${pkg.productFilename}.exe`);
